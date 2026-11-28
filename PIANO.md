@@ -12,7 +12,7 @@ Si procede un passo alla volta: alla fine di ogni passo la webapp si apre e most
 | 4 | Storico delle navi | per ogni nave: episodi di spoofing, buchi nell'AIS, rallentamenti sopra un cavo | fatto (da rieseguire con i dati di sabato sera e domenica) |
 | 5 | Passaggi Sentinel-1 | registro dei passaggi: impronta, navi viste dal radar, abbinamento con l'AIS, navi buie | fatto per sabato mattina (7 navi su 7 confermate); da rieseguire per sabato sera e domenica |
 | 6 | Punteggio di rischio | punteggio 0–100 con il motivo; navi colorate sulla mappa e classifica | fatto (pesi proposti, da rivedere con i criteri dei giudici) |
-| 7 | Esempio Bornholm | notte vera del 15/11 rigiocata, con la "nave A" che rallenta sopra C-Lion 1 | |
+| 7 | Esempio Bornholm | notte vera del 15/11 rigiocata, con la "nave A" che rallenta sopra C-Lion 1 | fatto: 51 incroci e 0 allarmi veri, allarme sulla nave A dopo 2,5 minuti, radar 8 su 8 |
 | 8 | Dati del weekend e consegna | passaggi di sabato sera e domenica mattina; README in inglese, repository pubblico | |
 
 ## Pitch e consegna (domenica 29)

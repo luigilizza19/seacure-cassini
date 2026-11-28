@@ -151,6 +151,33 @@ header {
 .classifica .live { color: #1e8449; font-size: 11px; font-weight: 600; margin-left: 4px; }
 .legenda .titoletto { font-weight: 600; margin-bottom: 1px; }
 
+/* Esempio di Bornholm: replay */
+.nave.replay path { fill: #5d6d7e; }
+.nave.in-lista path { fill: #8e44ad; }
+.nave.nave-a path { fill: var(--alto); stroke: #fff; stroke-width: 1.5; }
+.in-lista { color: #8e44ad; font-weight: 600; }
+.lettore { border: 1px solid var(--bordo); border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+.comandi { display: flex; align-items: center; gap: 10px; }
+.comandi .ora { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; flex: 1; }
+.comandi select { font: inherit; font-size: 12px; }
+button.principale {
+  font: inherit; font-size: 13px; font-weight: 600; padding: 5px 16px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--accento); background: var(--accento); color: #fff; min-width: 70px;
+}
+#bh-cursore { width: 100%; margin: 8px 0 4px; }
+.contatori { display: flex; gap: 16px; font-size: 13px; color: var(--testo-tenue); }
+.contatori .numero { font-size: 18px; font-weight: 700; color: var(--testo); font-variant-numeric: tabular-nums; }
+.allarme {
+  border: 2px solid var(--alto); background: #fdedec; color: #78281f; border-radius: 6px;
+  padding: 8px 10px; margin: 8px 0; font-size: 13px;
+}
+.allarme strong { color: var(--alto); font-size: 14px; }
+.nota-sim { margin-top: 6px; font-size: 12px; color: var(--testo-tenue); font-style: italic; }
+.atti { padding-left: 18px; font-size: 13px; line-height: 1.45; }
+.atti li { margin-bottom: 8px; }
+.pulsa { animation: pulsa 1.2s ease-in-out infinite; }
+@keyframes pulsa { 0%, 100% { stroke-opacity: 1; stroke-width: 3; } 50% { stroke-opacity: 0.25; stroke-width: 6; } }
+
 /* Passaggi di Sentinel-1 */
 .passaggio { border: 1px solid var(--bordo); border-radius: 6px; padding: 8px 10px; margin: 10px 0; font-size: 13px; }
 .passaggio.attivo { border-color: var(--accento); box-shadow: 0 0 0 1px var(--accento); }

@@ -9,6 +9,7 @@ import { caricaCavi } from "./cavi.js";
 import { caricaStorico } from "./storico.js";
 import { caricaPassaggi } from "./passaggi.js";
 import { caricaRischio, impostaAzioni } from "./rischio.js";
+import { apriBornholm, chiudiBornholm } from "./bornholm.js";
 
 // Schede del pannello laterale
 const pulsanti = document.querySelectorAll("[data-scheda]");
@@ -19,6 +20,9 @@ function mostraScheda(nome) {
   document.querySelectorAll(".scheda").forEach((s) => {
     s.hidden = s.id !== `scheda-${nome}`;
   });
+  // L'esempio di Bornholm porta la mappa sullo stretto; uscendo dalla scheda il replay si ferma
+  if (nome === "bornholm") apriBornholm().catch((errore) => console.error("Bornholm:", errore));
+  else chiudiBornholm();
 }
 
 // La classifica del rischio apre le navi live sulla mappa

@@ -50,6 +50,7 @@ Per rieseguirne uno senza aprirlo: `jupyter nbconvert --to notebook --execute --
 | `02_storico_navi.ipynb` | dalle registrazioni AIS: episodi di spoofing, navi buie e rallentamenti sopra i cavi per ogni nave → `webapp/dati/storico_navi.json` |
 | `03_sentinel1.ipynb` | per ogni passaggio di Sentinel-1: ritaglio radar (openEO, serve il login a Copernicus Data Space), navi nel radar, abbinamento con l'AIS → `webapp/dati/passaggi.json` e immagini `webapp/dati/s1_*.jpg` |
 | `04_punteggio_rischio.ipynb` | punteggio di rischio 0–100 di ogni nave, con i motivi, dallo storico e dal radar → `webapp/dati/rischio.json` |
+| `05_bornholm.ipynb` | esempio di Bornholm: la notte del 15/11 con l'AIS danese, rallentamento simulato della "nave A" sopra C-Lion 1, controllo radar delle 05:15 → `webapp/dati/bornholm.json` |
 
 ## Fonti dei dati
 

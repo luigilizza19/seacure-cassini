@@ -25,6 +25,9 @@ export function tipoNave(codice) {
   return "Other";
 }
 
+// L'AIS danese dà il tipo già come testo ("Cargo", "Tanker"...), quello finlandese come codice numerico
+export const tipoNaveTesto = (tipo) => (typeof tipo === "string" ? tipo : tipoNave(tipo));
+
 const STATI = {
   0: "Under way using engine",
   1: "At anchor",
