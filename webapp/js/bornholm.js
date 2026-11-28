@@ -3,6 +3,8 @@
 
 import { mappa, pannelloLivelli } from "./mappa.js";
 import * as ais from "./ais.js";
+import { lineeCavo } from "./cavi.js";
+import { classificaSospetti, mostraSospetti } from "./sospetti.js";
 
 let dati = null;
 let t = 0;               // secondi dall'inizio della finestra (03:00 UTC)
@@ -200,6 +202,8 @@ function pannello() {
       <li><strong>Sentinel-1 check, ${orario((Date.parse(dati.radar.istante) - Date.parse(dati.inizio)) / 1000).slice(0, 5)} UTC:</strong>
         ${conferme} of ${dati.radar.ais.length} AIS vessels confirmed by the radar, ${buie} dark vessels.
         <button id="bh-radar" class="mostra">Show radar image</button></li>
+      <li><strong>Suppose ${a.cavo} reports a fault at ${orario(sGuasto()).slice(0, 5)} UTC.</strong>
+        <button id="bh-chi" class="mostra">Who could have cut ${a.cavo}?</button><div id="bh-sospetti"></div></li>
     </ol>`;
 
   el("bh-play").addEventListener("click", () => (inCorso ? pausa() : avvia()));
@@ -212,6 +216,28 @@ function pannello() {
     disegna();
   });
   el("bh-radar").addEventListener("click", mostraRadar);
+  el("bh-chi").addEventListener("click", chiHaTagliato);
+}
+
+// Guasto ipotetico: il minuto dopo l'allarme della nave A
+const sGuasto = () => Math.ceil((Date.parse(allarmeA.ora) - Date.parse(dati.inizio)) / 60_000) * 60;
+
+// "Who could have cut C-Lion 1?" con tutte le navi della notte: la scala di rischio qui conta solo le liste
+// (+10 sulla scala), perché queste navi danesi non sono nelle nostre registrazioni
+function chiHaTagliato() {
+  pausa();
+  const ms0 = Date.parse(dati.inizio);
+  const verso = (n, nome) => ({
+    mmsi: n.mmsi, nome, tipo: ais.tipoNaveTesto(n.tipo), lunghezza: n.lunghezza,
+    punti: n.traccia.map(([s, lat, lon, sog]) => [ms0 + s * 1000, lat, lon, sog]),
+    rischio: n.liste ? { punteggio: 10, testo: `On lists: ${n.liste} (+10 on the risk scale)` } : null,
+  });
+  const navi = [...dati.navi.map((n) => verso(n, n.nome)), verso(dati.nave_a, `Vessel A (${dati.nave_a.nome}, simulated slowdown)`)];
+  const oraGuasto = ms0 + sGuasto() * 1000;
+  mostraSospetti(el("bh-sospetti"), classificaSospetti({ linee: lineeCavo(allarmeA.cavo), oraGuasto, navi }), {
+    cavo: allarmeA.cavo, oraGuasto,
+    nota: "The night starts at 03:00 UTC: only 1 hour 40 minutes of tracks before the fault.",
+  });
 }
 
 async function carica() {

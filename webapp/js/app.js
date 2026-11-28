@@ -2,7 +2,8 @@
 // Passo 1: mappa di base e pannello con le schede. Passo 2: navi AIS finlandesi in tempo reale.
 // Passo 3: cavi e condotte sottomarine. Passo 4: storico delle navi dalle registrazioni.
 // Passo 5: passaggi di Sentinel-1, radar contro AIS. Passo 6: punteggio di rischio e classifica.
-// In più: ricevitore GNSS dichiarato e zone di interferenza GNSS stimate dall'AIS (notebook 06).
+// In più: ricevitore GNSS dichiarato e zone di interferenza GNSS stimate dall'AIS (notebook 06), caso Eagle S
+// (notebook 07) e "chi può aver tagliato questo cavo?" (js/sospetti.js).
 
 import "./mappa.js";
 import { avviaLive, apriNave, eLive, ridisegna } from "./live.js";
@@ -13,6 +14,8 @@ import { caricaRischio, impostaAzioni } from "./rischio.js";
 import { apriBornholm, chiudiBornholm } from "./bornholm.js";
 import { avviaRicevitori } from "./ricevitori.js";
 import { caricaInterferenze } from "./interferenze.js";
+import { apriEagle, chiudiEagle } from "./eagles.js";
+import { avviaTaglio } from "./taglio.js";
 
 // Schede del pannello laterale
 const pulsanti = document.querySelectorAll("[data-scheda]");
@@ -26,6 +29,9 @@ function mostraScheda(nome) {
   // L'esempio di Bornholm porta la mappa sullo stretto; uscendo dalla scheda il replay si ferma
   if (nome === "bornholm") apriBornholm().catch((errore) => console.error("Bornholm:", errore));
   else chiudiBornholm();
+  // Il caso Eagle S è nelle stesse acque delle navi live di oggi: spegne i livelli di oggi finché la scheda è aperta
+  if (nome === "eagles") apriEagle().catch((errore) => console.error("Eagle S:", errore));
+  else chiudiEagle();
 }
 
 // La classifica del rischio apre le navi live sulla mappa
@@ -40,3 +46,4 @@ caricaPassaggi().catch((errore) => console.error("Passaggi:", errore));
 avviaLive(document.getElementById("stato"));
 avviaRicevitori(); // livello "GNSS receiver", spento all'apertura
 caricaInterferenze().catch((errore) => console.error("Interferenze GNSS:", errore)); // livello spento all'apertura
+avviaTaglio(); // clic su un cavo: "Cable cut now? Who could have done it"

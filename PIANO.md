@@ -17,6 +17,7 @@ Si procede un passo alla volta: alla fine di ogni passo la webapp si apre e most
 | 6 | Punteggio di rischio | punteggio 0–100 con il motivo; navi colorate sulla mappa e classifica | fatto (pesi proposti, da rivedere con i criteri dei giudici); i punti calano con il tempo; pesca separata come rischio operativo. Va rieseguito prima del pitch |
 | 7 | Esempio Bornholm | notte vera del 15/11 rigiocata, con la "nave A" che rallenta sopra C-Lion 1 | fatto: 51 incroci e 0 allarmi veri, allarme sulla nave A dopo 2,5 minuti, radar 8 su 8 |
 | 7b | Interferenze GNSS | zone di jamming e spoofing stimate dall'AIS (notebook 06): per finestra, complessive e live, con il controllo del tempo | fatto: zona calda nel Golfo di Finlandia orientale (Kotka–Vyborg), vista in 3–4 finestre su 4. Da rieseguire con i dati nuovi |
+| 7c | Caso Eagle S e "chi ha tagliato il cavo?" | traccia vera del 25/12/2024 rigiocata (notebook 07); classifica delle navi passate vicino a un cavo prima del guasto, sulla mappa live (clic su un cavo), a Bornholm e per Eagle S | fatto: Eagle S incrocia Estlink 2 tra le 10:23 e le 10:27 (guasto alle 10:26), allarme alle 10:51; a Bornholm la nave A è prima |
 | 8 | Dati del weekend e consegna | passaggi di sabato sera e domenica mattina; README in inglese, repository pubblico | |
 
 ## Pitch e consegna (domenica 29)

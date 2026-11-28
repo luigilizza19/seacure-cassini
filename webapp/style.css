@@ -284,3 +284,18 @@ main {
 .controllo-interferenze input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accento); }
 .controllo-interferenze input.spento { opacity: 0.45; }
 .controllo-interferenze .etichetta { color: var(--testo-tenue); margin-top: 3px; }
+
+/* Caso Eagle S e classifica "Who could have cut this cable?" */
+.cursore-replay { width: 100%; margin: 8px 0 4px; }
+.allarme.guasto { border-color: #922b21; background: #fdedec; }
+.sospetti { margin-top: 8px; }
+.sospetti .titoletto { font-weight: 600; font-size: 14px; }
+.elenco-sospetti { list-style: none; padding: 0; margin: 6px 0; max-height: 320px; overflow-y: auto; }
+.elenco-sospetti > li { border-bottom: 1px solid var(--bordo); padding: 6px 2px; font-size: 12.5px; }
+.elenco-sospetti > li.apribile { cursor: pointer; }
+.elenco-sospetti > li.apribile:hover, .elenco-sospetti > li.apribile:focus { background: var(--sfondo); outline: none; }
+.elenco-sospetti ul { list-style: none; padding: 0; margin: 3px 0 0; color: var(--testo); }
+.elenco-sospetti .punti { display: inline-block; min-width: 30px; color: var(--testo-tenue); font-weight: 600; }
+.testa-sospetto { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.testa-sospetto .quota { min-width: 38px; font-weight: 700; color: var(--alto); font-variant-numeric: tabular-nums; }
+.popup-taglio .leaflet-popup-content { width: 330px !important; }

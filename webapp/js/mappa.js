@@ -16,6 +16,25 @@ export const pannelloLivelli = L.control
   .layers(null, null, { position: "topright", collapsed: window.innerWidth < 800 })
   .addTo(mappa);
 
+// Registro dei livelli per nome: il caso Eagle S (stesse acque delle navi live di oggi) spegne per un po' i livelli
+// di oggi e poi li riaccende come li aveva trovati
+const registro = new Map();
+const aggiungiAlPannello = pannelloLivelli.addOverlay.bind(pannelloLivelli);
+pannelloLivelli.addOverlay = (livello, nome) => {
+  registro.set(nome, livello);
+  return aggiungiAlPannello(livello, nome);
+};
+
+export function nascondiLivelli(nomi) {
+  const spenti = nomi.map((n) => registro.get(n)).filter((l) => l && mappa.hasLayer(l));
+  spenti.forEach((l) => mappa.removeLayer(l));
+  return spenti;
+}
+
+export function ripristinaLivelli(livelli) {
+  livelli.forEach((l) => { if (!mappa.hasLayer(l)) l.addTo(mappa); });
+}
+
 // Legenda unica, richiudibile con un clic sul titolo: ogni livello aggiunge la sua voce
 const legenda = L.control({ position: "bottomleft" });
 let corpoLegenda = null;

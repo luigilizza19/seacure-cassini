@@ -24,10 +24,27 @@ function etichetta(p) {
   return `<strong>${nome}</strong><br>${s.nome}${p.operatore ? ` · ${p.operatore}` : ""}`;
 }
 
+let dati = null;
+
+// Linee di un tratto in [lat, lon]
+function lineeDi(f) {
+  const g = f.geometry;
+  const parti = g.type === "LineString" ? [g.coordinates] : g.coordinates;
+  return parti.map((l) => l.map(([lon, lat]) => [lat, lon]));
+}
+
+export const nomeCavo = (p) => p.nome || `Unnamed ${(STILI[p.tipo] ?? STILI.telecom).nome.toLowerCase()}`;
+
+// Tutte le linee di un cavo: per nome (un cavo lungo è fatto di più tratti), oppure il solo tratto se non ha nome
+export function lineeCavo(nomeOTratto) {
+  if (typeof nomeOTratto !== "string") return lineeDi(nomeOTratto);
+  return (dati?.features ?? []).filter((f) => f.properties.nome === nomeOTratto).flatMap(lineeDi);
+}
+
 export async function caricaCavi() {
   const r = await fetch("dati/cavi.geojson");
   if (!r.ok) throw new Error(`cavi.geojson: HTTP ${r.status}`);
-  const dati = await r.json();
+  dati = await r.json();
 
   const livello = L.geoJSON(dati, {
     style: stile,
@@ -35,6 +52,8 @@ export async function caricaCavi() {
       linea.bindTooltip(etichetta(f.properties), { sticky: true });
       linea.on("mouseover", () => linea.setStyle({ weight: 4 }));
       linea.on("mouseout", () => linea.setStyle({ weight: 2 }));
+      // Clic su un cavo: js/taglio.js propone "Cable cut? Who could have cut it"
+      linea.on("click", (e) => document.dispatchEvent(new CustomEvent("cavo-cliccato", { detail: { tratto: f, latlng: e.latlng } })));
     },
   }).addTo(mappa);
   livello.bringToBack();
