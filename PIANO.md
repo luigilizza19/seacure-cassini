@@ -2,6 +2,9 @@
 
 Consegna su TAIKAI: **domenica 29 alle 15:00**. Orari in ora italiana.
 
+**Ruoli:** Luigi Lizza, Team Leader e Technical Analyst (presenta il pitch, coordinatore verso EUSPA);
+Giuseppe Barbiera, Software Developer; Matteo Carbone, Business Analyst.
+
 Si procede un passo alla volta: alla fine di ogni passo la webapp si apre e mostra qualcosa di nuovo.
 
 | # | Passo | Cosa si vede alla fine | Stato |

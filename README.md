@@ -73,4 +73,8 @@ Per rieseguirne uno senza aprirlo: `jupyter nbconvert --to notebook --execute --
 
 ## Team
 
-Luigi Lizza, Giuseppe Barbiera, Matteo Carbone.
+| Nome | Ruolo |
+| --- | --- |
+| Luigi Lizza | Team Leader e Technical Analyst |
+| Giuseppe Barbiera | Software Developer |
+| Matteo Carbone | Business Analyst |
