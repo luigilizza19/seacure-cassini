@@ -1,0 +1,47 @@
+# SeaCure
+
+Sorveglianza dei cavi sottomarini del Baltico con l'AIS in tempo reale e il radar di Copernicus Sentinel-1.
+Progetto per il CASSINI Hackathon (Torino, 27–29 novembre 2026), challenge #3.
+
+La webapp mostra:
+
+- le navi dell'AIS finlandese **in tempo reale** sulla mappa, insieme alle rotte di cavi e condotte;
+- il **registro dei passaggi di Sentinel-1**: per ogni immagine radar, quali navi confermano la propria posizione
+  AIS e quali sono "buie" (viste dal radar ma senza AIS);
+- un **punteggio di rischio** per ogni nave, calcolato dal suo comportamento passato: posizioni falsificate
+  (spoofing), periodi senza AIS (nave buia), rallentamenti sopra un cavo;
+- un **esempio a Bornholm**: una notte vera rigiocata, con un trascinamento d'ancora simulato sopra C-Lion 1.
+
+## Come si apre
+
+La webapp è una pagina HTML statica: non serve un server proprio. Le posizioni in tempo reale arrivano dal
+browser direttamente da Digitraffic (Finnish Transport Infrastructure Agency); i dati storici sono file JSON
+preparati dalla pipeline.
+
+```bash
+python -m http.server 8792 --directory webapp
+```
+
+Poi aprire http://localhost:8792 nel browser.
+
+## Struttura
+
+| Cartella | Contenuto |
+| --- | --- |
+| `webapp/` | la pagina (HTML, CSS, JavaScript con Leaflet) e in `webapp/dati/` i file JSON che carica |
+| `pipeline/` | script Python che leggono i dati grezzi e preparano i JSON per la webapp |
+| `dati/` | dati grezzi: AIS registrato, cavi, ritagli Sentinel-1 (vedi `dati/LEGGIMI.md`) |
+
+Per la pipeline: `pip install -r pipeline/requirements.txt` (Python 3.13).
+
+## Fonti dei dati
+
+- **AIS finlandese in tempo reale:** Digitraffic, `meri.digitraffic.fi` (licenza CC BY 4.0)
+- **AIS danese storico:** Danish Maritime Authority
+- **Immagini radar:** Copernicus Sentinel-1 GRD, Copernicus Data Space Ecosystem
+- **Cavi e condotte:** © contributori di OpenStreetMap (ODbL)
+- **Navi sanzionate:** OpenSanctions (CC BY-NC, uso non commerciale)
+
+## Team
+
+Luigi Lizza, Giuseppe Barbiera, Matteo Carbone.

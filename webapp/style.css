@@ -1,0 +1,100 @@
+:root {
+  --sfondo: #f6f7f9;
+  --superficie: #ffffff;
+  --testo: #1c2430;
+  --testo-tenue: #5b6676;
+  --bordo: #dde2e8;
+  --accento: #0b6e99;
+  --alto: #c0392b;
+  --medio: #e67e22;
+  --basso: #2e86c1;
+  --altezza-testata: 56px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--testo);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--sfondo);
+}
+
+header {
+  height: var(--altezza-testata);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--bordo);
+}
+
+.titolo { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.titolo h1 { margin: 0; font-size: 20px; color: var(--accento); }
+.titolo p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--testo-tenue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stato {
+  font-size: 13px;
+  color: var(--testo-tenue);
+  white-space: nowrap;
+}
+
+main {
+  display: flex;
+  height: calc(100% - var(--altezza-testata));
+}
+
+#mappa { flex: 1; min-width: 0; }
+
+#pannello {
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  background: var(--superficie);
+  border-left: 1px solid var(--bordo);
+}
+
+.schede {
+  display: flex;
+  border-bottom: 1px solid var(--bordo);
+}
+
+.schede button {
+  flex: 1;
+  padding: 10px 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--testo-tenue);
+  cursor: pointer;
+}
+
+.schede button[aria-selected="true"] {
+  color: var(--accento);
+  border-bottom-color: var(--accento);
+  font-weight: 600;
+}
+
+.scheda { padding: 12px 16px; overflow-y: auto; flex: 1; }
+.scheda h2 { margin: 0 0 8px; font-size: 16px; }
+.vuoto { color: var(--testo-tenue); font-size: 14px; line-height: 1.4; }
+
+/* Telefono: la mappa sopra, il pannello sotto */
+@media (max-width: 800px) {
+  .titolo p { display: none; }
+  main { flex-direction: column; height: auto; }
+  #mappa { height: 60vh; flex: none; }
+  #pannello { width: 100%; border-left: 0; border-top: 1px solid var(--bordo); }
+}

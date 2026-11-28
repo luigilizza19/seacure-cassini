@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeaCure</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="titolo">
+      <h1>SeaCure</h1>
+      <p>Early warning for subsea cables in the Baltic Sea</p>
+    </div>
+    <div id="stato" class="stato">Live AIS: not connected</div>
+  </header>
+
+  <main>
+    <div id="mappa" aria-label="Map of the Baltic Sea"></div>
+
+    <aside id="pannello">
+      <nav class="schede" role="tablist">
+        <button role="tab" data-scheda="rischio" aria-selected="true">Risk ranking</button>
+        <button role="tab" data-scheda="passaggi" aria-selected="false">Sentinel-1 passes</button>
+        <button role="tab" data-scheda="bornholm" aria-selected="false">Bornholm example</button>
+      </nav>
+
+      <section id="scheda-rischio" class="scheda" role="tabpanel">
+        <h2>Risk ranking</h2>
+        <p class="vuoto">Vessels ranked by risk score: past spoofing, dark periods and slowdowns over cables.</p>
+      </section>
+
+      <section id="scheda-passaggi" class="scheda" role="tabpanel" hidden>
+        <h2>Sentinel-1 passes</h2>
+        <p class="vuoto">For each radar image: vessels confirmed by the radar, dark vessels and unconfirmed AIS positions.</p>
+      </section>
+
+      <section id="scheda-bornholm" class="scheda" role="tabpanel" hidden>
+        <h2>Bornholm example</h2>
+        <p class="vuoto">A real night replayed (15 November 2026), with a simulated anchor drag over C-Lion 1.</p>
+      </section>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

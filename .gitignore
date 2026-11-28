@@ -1,0 +1,13 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+
+# Immagini radar Sentinel-1: pesano decine di MB e si riscaricano con la pipeline
+*.tif
+*.tiff
+
+# File temporanei di sistema e di Office
+.DS_Store
+Thumbs.db
+~$*

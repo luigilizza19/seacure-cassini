@@ -1,0 +1,40 @@
+# Piano di lavoro (sabato 28 e domenica 29 novembre)
+
+Consegna su TAIKAI: **domenica 29 alle 15:00**. Orari in ora italiana.
+
+Si procede un passo alla volta: alla fine di ogni passo la webapp si apre e mostra qualcosa di nuovo.
+
+| # | Passo | Cosa si vede alla fine | Stato |
+| --- | --- | --- | --- |
+| 1 | Struttura del repository | pagina con la mappa vuota del Baltico | fatto |
+| 2 | Mappa live | navi AIS finlandesi in tempo reale, con nome, tipo e velocità | |
+| 3 | Cavi | rotte di cavi e condotte (Finlandia e Bornholm) da OpenStreetMap | |
+| 4 | Storico delle navi | per ogni nave: episodi di spoofing, buchi nell'AIS, rallentamenti sopra un cavo | |
+| 5 | Passaggi Sentinel-1 | registro dei passaggi: impronta, navi viste dal radar, abbinamento con l'AIS, navi buie | |
+| 6 | Punteggio di rischio | punteggio 0–100 con il motivo; navi colorate sulla mappa e classifica | |
+| 7 | Esempio Bornholm | notte vera del 15/11 rigiocata, con la "nave A" che rallenta sopra C-Lion 1 | |
+| 8 | Dati del weekend e consegna | passaggi di sabato sera e domenica mattina; README in inglese, repository pubblico | |
+
+## Passaggi Sentinel-1 e registrazioni AIS
+
+| Passaggio | Registrazione AIS (GitHub Actions) | Immagine scaricabile verso |
+| --- | --- | --- |
+| Sab 28/11 06:04, orbita 22 | fatta (126.530 posizioni, 838 navi) | 07:26 (pubblicata) |
+| Sab 28/11 17:20, orbita 29 | avvii alle 14:37 e 15:17, fine alle 18:20 | 18:30 |
+| Dom 29/11 05:56, orbita 124 | avvii alle 02:17 e 03:17, fine alle 06:56 | 07:10, ma può tardare fino a mezzogiorno |
+
+Domenica: se alle 11:30 l'immagine non c'è ancora, si usa quella di sabato sera.
+
+## Cosa sappiamo già (dalle prove nel repository `seacure`)
+
+- **Rallentamento sopra un cavo:** calo di almeno 2 nodi rispetto alla mezz'ora prima, per 5 minuti, entro 3 km
+  da un cavo, fuori dalla fascia di 1 km dalla costa. A Bornholm: 1–6 allarmi al giorno, tolte pilotine e
+  traghetti veloci. La Eagle S ha perso solo "un paio di nodi" mentre trascinava l'ancora.
+- **Spoofing:** posizioni sulla terraferma o velocità impossibili (oltre 50 nodi; 102,3 significa "non
+  disponibile"). 10–14 navi dirette a porti russi sono apparse nello stesso punto dell'entroterra russo
+  (57,67°N 32,52°E): fenomeno intermittente ma ricorrente.
+- **Radar contro AIS:** soglia adattiva, unione delle macchie entro 100 m, picco sopra 0 dB, maschera della
+  terraferma con 1 km di fascia, correzione Doppler (circa 115 m per m/s), abbinamento entro 600 m.
+  Per l'istante va usato quello del frame che contiene il ritaglio, non l'orario del passaggio.
+- **Digitraffic:** niente storico, solo l'ultima posizione di ogni nave; la prima risposta contiene posizioni
+  vecchie di ore e va filtrata per orario. Accetta chiamate direttamente dal browser.
