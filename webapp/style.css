@@ -131,6 +131,11 @@ header {
 .rischio ul { margin: 4px 0 0; padding-left: 0; list-style: none; }
 .rischio li { margin: 2px 0; }
 .rischio .punti { display: inline-block; min-width: 28px; font-weight: 600; color: var(--testo-tenue); }
+.rischio .pieni { font-size: 11px; color: var(--testo-tenue); text-decoration: line-through; margin-right: 2px; }
+.stato-evento { display: inline-block; font-size: 11px; padding: 0 5px; border-radius: 8px; background: var(--sfondo); color: var(--testo-tenue); white-space: nowrap; }
+.stato-evento.closed { background: #e8f6ef; color: #1e8449; }
+.stato-evento.open { background: #fef5e7; color: #a04000; }
+.piccolo { font-size: 12px; margin: 0 0 6px; }
 
 .filtri { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .filtri button {

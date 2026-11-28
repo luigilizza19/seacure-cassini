@@ -11,7 +11,28 @@ let filtro = "tutte";
 let azioni = { eLive: () => false, apri: () => {} };
 
 export const NOMI_LIVELLO = { high: "High", medium: "Medium", low: "Low", none: "No signal" };
-const INDICATORI = { slowdown: "Slowdown over cable", spoofing: "Spoofing", dark: "AIS off", radar: "Sentinel-1" };
+const INDICATORI = {
+  slowdown: "Slowdown over cable",
+  spoofing: "Spoofing",
+  dark: "AIS off",
+  fishing: "Fishing over cable (operational risk)",
+  radar: "Sentinel-1",
+};
+const STATI = { closed: "closed", open: "open", "partly closed": "partly closed" };
+
+// Età di un evento in parole: "6 h ago", "3 days ago"
+function eta(ore) {
+  return ore < 48 ? `${ore} h ago` : `${Math.round(ore / 24)} days ago`;
+}
+
+// Riga di un motivo: punti di oggi, punti pieni se il tempo li ha fatti calare, stato ed età
+function rigaMotivo(m) {
+  const segno = m.punti > 0 ? "+" : "";
+  const calo = m.punti !== m.punti_pieni ? ` <span class="pieni">of ${m.punti_pieni > 0 ? "+" : ""}${m.punti_pieni}</span>` : "";
+  const stato = m.stato === "observation" ? eta(m.eta_ore) : `${STATI[m.stato] ?? m.stato}, ${eta(m.eta_ore)}`;
+  return `<li><span class="punti">${segno}${m.punti}</span>${calo} ${INDICATORI[m.indicatore] ?? m.indicatore}: ${m.testo}
+    <span class="stato-evento ${m.stato.replace(" ", "-")}">${stato}</span></li>`;
+}
 
 export function rischioDi(mmsi) {
   return rischio?.navi[String(mmsi)] ?? null;
@@ -34,9 +55,12 @@ export function sezioneRischio(mmsi) {
   const r = rischioDi(mmsi);
   if (!rischio) return "";
   if (!r) return `<div class="rischio"><p class="tenue">Risk score: 0 (no signal in our data)</p></div>`;
+  const pieno = r.punteggio_pieno != null && r.punteggio_pieno !== r.punteggio
+    ? `<div class="tenue">Was ${r.punteggio_pieno}: older events and vessels back to normal count less over time.</div>` : "";
   return `<div class="rischio">
     <div class="riga-rischio">${distintivo(r)} <strong>Risk ${r.punteggio}/100 · ${NOMI_LIVELLO[r.livello]}</strong></div>
-    <ul>${r.motivi.map((m) => `<li><span class="punti">${m.punti > 0 ? "+" : ""}${m.punti}</span> ${INDICATORI[m.indicatore]}: ${m.testo}</li>`).join("")}</ul>
+    ${pieno}
+    <ul>${r.motivi.map(rigaMotivo).join("")}</ul>
   </div>`;
 }
 
@@ -69,7 +93,8 @@ function classifica() {
           <div class="testo-classifica">
             <div><strong>${r.nome || `MMSI ${m}`}</strong> ${live ? '<span class="live">● live</span>' : ""}</div>
             <div class="tenue">${dettagli}</div>
-            <div class="motivo">${INDICATORI[r.motivi[0].indicatore]}: ${r.motivi[0].testo}${r.motivi.length > 1 ? ` (+${r.motivi.length - 1} more)` : ""}</div>
+            <div class="motivo">${INDICATORI[r.motivi[0].indicatore] ?? r.motivi[0].indicatore}: ${r.motivi[0].testo}${r.motivi.length > 1 ? ` (+${r.motivi.length - 1} more)` : ""}</div>
+            ${r.punteggio_pieno != null && r.punteggio_pieno !== r.punteggio ? `<div class="tenue">Was ${r.punteggio_pieno}; older or closed events count less</div>` : ""}
           </div>
         </li>`;
     }).join("")
@@ -87,6 +112,8 @@ function classifica() {
   const conta = (l) => Object.values(rischio.navi).filter((r) => r.livello === l).length;
   document.getElementById("conteggio-rischio").textContent =
     `${conta("high")} high · ${conta("medium")} medium · ${conta("low")} low`;
+  const quando = new Date(rischio.generato).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  document.getElementById("ora-rischio").textContent = `Scores as of ${quando}. Points fade over time: closed events halve after 24 h.`;
 }
 
 export async function caricaRischio() {
