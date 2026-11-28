@@ -9,7 +9,7 @@ Si procede un passo alla volta: alla fine di ogni passo la webapp si apre e most
 | 1 | Struttura del repository | pagina con la mappa vuota del Baltico | fatto |
 | 2 | Mappa live | navi AIS finlandesi in tempo reale, con nome, tipo e velocità | fatto |
 | 3 | Cavi | rotte di cavi e condotte (Finlandia e Bornholm) da OpenStreetMap | fatto |
-| 4 | Storico delle navi | per ogni nave: episodi di spoofing, buchi nell'AIS, rallentamenti sopra un cavo | |
+| 4 | Storico delle navi | per ogni nave: episodi di spoofing, buchi nell'AIS, rallentamenti sopra un cavo | fatto (da rieseguire con i dati di sabato sera e domenica) |
 | 5 | Passaggi Sentinel-1 | registro dei passaggi: impronta, navi viste dal radar, abbinamento con l'AIS, navi buie | |
 | 6 | Punteggio di rischio | punteggio 0–100 con il motivo; navi colorate sulla mappa e classifica | |
 | 7 | Esempio Bornholm | notte vera del 15/11 rigiocata, con la "nave A" che rallenta sopra C-Lion 1 | |

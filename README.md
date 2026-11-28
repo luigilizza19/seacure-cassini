@@ -46,6 +46,7 @@ Per rieseguirne uno senza aprirlo: `jupyter nbconvert --to notebook --execute --
 | Notebook | Cosa prepara |
 | --- | --- |
 | `01_cavi.ipynb` | cavi e condotte sottomarine del Baltico da OpenStreetMap → `webapp/dati/cavi.geojson` |
+| `02_storico_navi.ipynb` | dalle registrazioni AIS: episodi di spoofing, navi buie e rallentamenti sopra i cavi per ogni nave → `webapp/dati/storico_navi.json` |
 
 ## Fonti dei dati
 

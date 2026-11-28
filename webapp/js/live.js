@@ -4,6 +4,7 @@
 
 import { mappa, pannelloLivelli, voceLegenda } from "./mappa.js";
 import * as ais from "./ais.js";
+import { sezioneStorico } from "./storico.js";
 
 const API = "https://meri.digitraffic.fi/api/ais/v1";
 const INTESTAZIONI = { "Digitraffic-User": "SeaCure-webapp" };
@@ -95,6 +96,7 @@ function scheda(mmsi) {
       ${riga("Last position", `${ora(p.timestampExternal)} (${min < 1 ? "just now" : `${min} min ago`})`)}
       ${riga("Seen this session", `${n.storia.length} position${n.storia.length === 1 ? "" : "s"}`)}
     </table>
+    ${sezioneStorico(mmsi)}
   </div>`;
 }
 
@@ -133,7 +135,7 @@ function disegna() {
     if (!n.marker) {
       n.marker = L.marker([n.pos.lat, n.pos.lon], { icon: icona(a), keyboard: false })
         .bindTooltip(() => nome(mmsi), { direction: "top", offset: [0, -6] })
-        .bindPopup(() => scheda(mmsi), { maxWidth: 300 })
+        .bindPopup(() => scheda(mmsi), { maxWidth: 320 })
         .on("popupopen", () => mostraTraccia(mmsi))
         .on("popupclose", () => traccia.remove());
       livello.addLayer(n.marker);

@@ -5,7 +5,8 @@ prepara in `webapp/dati/`.
 
 | Cartella | Cosa contiene | Da dove arriva |
 | --- | --- | --- |
-| `ais_finlandia/` | AIS finlandese registrato intorno ai passaggi Sentinel-1 (parquet, un file per finestra) | registratore su GitHub Actions (repository `registratore-ais`) |
+| `ais_finlandia/` | AIS finlandese registrato (parquet): prove del 22/11 dal portatile e registratore su GitHub Actions fino a sabato 28 mattina; più l'anagrafica delle navi. I file nuovi si aggiungono qui e si riesegue `02_storico_navi.ipynb` (i doppioni si tolgono da soli) | registratore su GitHub Actions (repository `registratore-ais`) |
+| `terra/` | terraferma di Natural Earth 10m (`ne_10m_land.zip`) | naturalearthdata.com, pubblico dominio |
 | `bornholm/` | AIS danese storico del 15/11/2026 intorno a Bornholm | archivio AIS danese |
 | `cavi/` | rotte di cavi e condotte | OpenStreetMap (Overpass) |
 | `sentinel1/` | ritagli delle immagini radar (`.tif`, non vanno su GitHub) | Copernicus Data Space (openEO) |

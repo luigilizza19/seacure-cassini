@@ -73,7 +73,30 @@ header {
 .voce-legenda + .voce-legenda { border-top: 1px solid var(--bordo); margin-top: 4px; padding-top: 4px; }
 .legenda .nota { color: var(--testo-tenue); }
 
+/* Eventi registrati (storico) */
+.evento { background: none; border: 0; }
+.evento svg { display: block; }
+.simbolo { display: inline-block; width: 18px; text-align: center; vertical-align: middle; }
+.simbolo svg { width: 12px; height: 12px; vertical-align: middle; }
+
+.storico { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--bordo); font-size: 13px; }
+.storico h4 { margin: 0 0 2px; font-size: 13px; }
+.storico p { margin: 2px 0; }
+.storico ul { margin: 2px 0 4px; padding-left: 16px; }
+.storico li { margin: 1px 0; }
+.storico .gruppo.spoofing strong { color: var(--alto); }
+.storico .gruppo.buio strong { color: #17202a; }
+.storico .gruppo.rallentamenti strong { color: var(--medio); }
+.storico .nessuna { color: #1e8449; }
+.tenue { color: var(--testo-tenue); }
+
+.riepilogo { margin-top: 12px; font-size: 14px; }
+.riepilogo h3 { margin: 0 0 4px; font-size: 14px; }
+.riepilogo p { margin: 0 0 6px; }
+.riepilogo .conteggi { list-style: none; padding: 0; margin: 0; line-height: 1.8; }
+
 .scheda-nave h3 { margin: 0 0 6px; font-size: 15px; }
+.scheda-nave > p { margin: 0 0 4px; font-size: 13px; }
 .scheda-nave table { border-collapse: collapse; font-size: 13px; }
 .scheda-nave th { text-align: left; font-weight: 500; color: var(--testo-tenue); padding: 1px 10px 1px 0; vertical-align: top; }
 .scheda-nave td { padding: 1px 0; }
