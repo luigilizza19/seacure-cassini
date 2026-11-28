@@ -268,3 +268,19 @@ main {
   #mappa { height: 60vh; flex: none; }
   #pannello { width: 100%; border-left: 0; border-top: 1px solid var(--bordo); }
 }
+
+/* Controllo del tempo del livello "GNSS interference" (compare solo con il livello acceso) */
+.controllo-interferenze {
+  background: var(--superficie); border: 1px solid var(--bordo); border-radius: 4px;
+  padding: 5px 8px 6px; font-size: 11.5px; line-height: 1.4; width: 230px;
+}
+.controllo-interferenze .titoletto { font-weight: 600; }
+.controllo-interferenze .viste, .controllo-interferenze .cursore { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.controllo-interferenze button {
+  font: inherit; padding: 1px 8px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--bordo); background: var(--superficie); color: var(--testo);
+}
+.controllo-interferenze button[aria-pressed="true"] { border-color: var(--accento); background: var(--accento); color: #fff; }
+.controllo-interferenze input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accento); }
+.controllo-interferenze input.spento { opacity: 0.45; }
+.controllo-interferenze .etichetta { color: var(--testo-tenue); margin-top: 3px; }

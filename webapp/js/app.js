@@ -2,6 +2,7 @@
 // Passo 1: mappa di base e pannello con le schede. Passo 2: navi AIS finlandesi in tempo reale.
 // Passo 3: cavi e condotte sottomarine. Passo 4: storico delle navi dalle registrazioni.
 // Passo 5: passaggi di Sentinel-1, radar contro AIS. Passo 6: punteggio di rischio e classifica.
+// In più: ricevitore GNSS dichiarato e zone di interferenza GNSS stimate dall'AIS (notebook 06).
 
 import "./mappa.js";
 import { avviaLive, apriNave, eLive, ridisegna } from "./live.js";
@@ -11,6 +12,7 @@ import { caricaPassaggi } from "./passaggi.js";
 import { caricaRischio, impostaAzioni } from "./rischio.js";
 import { apriBornholm, chiudiBornholm } from "./bornholm.js";
 import { avviaRicevitori } from "./ricevitori.js";
+import { caricaInterferenze } from "./interferenze.js";
 
 // Schede del pannello laterale
 const pulsanti = document.querySelectorAll("[data-scheda]");
@@ -37,3 +39,4 @@ caricaStorico()
 caricaPassaggi().catch((errore) => console.error("Passaggi:", errore));
 avviaLive(document.getElementById("stato"));
 avviaRicevitori(); // livello "GNSS receiver", spento all'apertura
+caricaInterferenze().catch((errore) => console.error("Interferenze GNSS:", errore)); // livello spento all'apertura

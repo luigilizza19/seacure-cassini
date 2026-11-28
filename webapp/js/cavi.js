@@ -8,8 +8,10 @@ export const STILI = {
   pipeline: { colore: "#424949", nome: "Pipeline", tratteggio: "6 4" },
 };
 
-// Su canvas, con tolleranza: le linee sottili si possono "prendere" col mouse anche senza centrarle
-const disegno = L.canvas({ padding: 0.5, tolerance: 6 });
+// Su canvas, con tolleranza: le linee sottili si possono "prendere" col mouse anche senza centrarle.
+// Lo usano anche le celle delle interferenze GNSS: sullo stesso canvas, sotto i cavi, restano cliccabili entrambi
+// (un canvas sopra l'altro prenderebbe tutti i clic).
+export const disegno = L.canvas({ padding: 0.5, tolerance: 6 });
 
 function stile(f) {
   const s = STILI[f.properties.tipo] ?? STILI.telecom;

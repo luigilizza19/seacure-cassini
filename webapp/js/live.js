@@ -101,6 +101,7 @@ function scheda(mmsi) {
       ${riga("Course", c != null ? `${Math.round(c)}°` : null)}
       ${riga("Destination", ais.pulisci(info.destination) || null)}
       ${riga("Position receiver", ais.ricevitore(info.posType))}
+      ${riga("GNSS status", ais.statoGnss(p.timestamp))}
       ${riga("Last position", `${ora(p.timestampExternal)} (${min < 1 ? "just now" : `${min} min ago`})`)}
       ${riga("Seen this session", `${n.storia.length} position${n.storia.length === 1 ? "" : "s"}`)}
     </table>

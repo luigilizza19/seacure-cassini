@@ -60,6 +60,14 @@ const RICEVITORI = {
 };
 export const ricevitore = (posType) => RICEVITORI[posType] ?? "not declared";
 
+// Stato del GNSS dal campo "time stamp" dei messaggi di posizione (0-59 è il secondo UTC del fix):
+// 62 posizione stimata, 63 sistema di posizione non funzionante. Segno possibile di disturbo (notebook 06).
+export function statoGnss(timestamp) {
+  if (timestamp === 63) return "positioning system inoperative";
+  if (timestamp === 62) return "dead reckoning (estimated position)";
+  return null;
+}
+
 // Gruppo per la mappa: galileo, gps, gps-glonass, interno (sistemi non dichiarati), nd (non dichiarato)
 export function gruppoRicevitore(posType) {
   if (posType === 8) return "galileo";

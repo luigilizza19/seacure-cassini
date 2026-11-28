@@ -62,6 +62,7 @@ Per rieseguirne uno senza aprirlo: `jupyter nbconvert --to notebook --execute --
 | `03_sentinel1.ipynb` | per ogni passaggio di Sentinel-1: ritaglio radar (openEO, serve il login a Copernicus Data Space), navi nel radar, abbinamento con l'AIS → `webapp/dati/passaggi.json` e immagini `webapp/dati/s1_*.jpg` |
 | `04_punteggio_rischio.ipynb` | punteggio di rischio 0–100 di ogni nave, con i motivi, dallo storico, dal radar e dalle liste di sanzioni (come contesto); i punti calano con il tempo (più in fretta se l'evento è chiuso) → `webapp/dati/rischio.json` |
 | `05_bornholm.ipynb` | esempio di Bornholm: la notte del 15/11 con l'AIS danese, rallentamento simulato della "nave A" sopra C-Lion 1, controllo radar delle 05:15 → `webapp/dati/bornholm.json` |
+| `06_interferenze_gnss.ipynb` | zone dove è più probabile il disturbo (jamming) o la falsificazione (spoofing) del GNSS, stimate seguendo nel tempo i messaggi AIS di ogni nave (GNSS perso in navigazione, posizioni false, posizioni congelate), per finestra di registrazione e complessive → `webapp/dati/interferenze.json` |
 
 ## Fonti dei dati
 
