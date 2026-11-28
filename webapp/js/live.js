@@ -2,7 +2,7 @@
 // Il browser interroga direttamente l'API: Digitraffic permette le chiamate da altri siti (CORS).
 // Digitraffic non conserva lo storico: la traccia di ogni nave è quella vista da quando la pagina è aperta.
 
-import { mappa } from "./mappa.js";
+import { mappa, pannelloLivelli, voceLegenda } from "./mappa.js";
 import * as ais from "./ais.js";
 
 const API = "https://meri.digitraffic.fi/api/ais/v1";
@@ -174,20 +174,15 @@ async function giro() {
 }
 
 function legenda() {
-  const c = L.control({ position: "bottomleft" });
-  c.onAdd = () => {
-    const d = L.DomUtil.create("div", "legenda");
-    d.innerHTML = `<div><span class="nave in-moto"><svg viewBox="0 0 12 16" width="10" height="13"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg></span> moving vessel</div>
-      <div><span class="nave ferma"><svg viewBox="0 0 8 8" width="8" height="8"><circle cx="4" cy="4" r="3"/></svg></span> stationary vessel</div>
-      <div class="nota">Faded: no update for ${SBIADITA_MIN}+ min</div>`;
-    return d;
-  };
-  c.addTo(mappa);
+  voceLegenda(`<div><span class="nave in-moto"><svg viewBox="0 0 12 16" width="10" height="13"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg></span> Moving vessel</div>
+    <div><span class="nave ferma"><svg viewBox="0 0 8 8" width="8" height="8"><circle cx="4" cy="4" r="3"/></svg></span> Stationary vessel</div>
+    <div class="nota">Faded: no update for ${SBIADITA_MIN}+ min</div>`);
 }
 
 export function avviaLive(elemento) {
   elStato = elemento;
   stato("Live AIS: connecting…", "");
+  pannelloLivelli.addOverlay(livello, "Live AIS vessels (Finland)");
   legenda();
   giro();
   setInterval(giro, OGNI);

@@ -32,7 +32,12 @@ Poi aprire http://localhost:8792 nel browser.
 | `pipeline/` | script Python che leggono i dati grezzi e preparano i JSON per la webapp |
 | `dati/` | dati grezzi: AIS registrato, cavi, ritagli Sentinel-1 (vedi `dati/LEGGIMI.md`) |
 
-Per la pipeline: `pip install -r pipeline/requirements.txt` (Python 3.13).
+Per la pipeline: `pip install -r pipeline/requirements.txt` (Python 3.13). Gli script si lanciano dalla
+cartella principale del repository:
+
+| Script | Cosa prepara |
+| --- | --- |
+| `pipeline/cavi.py` | cavi e condotte sottomarine del Baltico da OpenStreetMap → `webapp/dati/cavi.geojson` |
 
 ## Fonti dei dati
 

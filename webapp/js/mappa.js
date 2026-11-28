@@ -10,3 +10,18 @@ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_L
 }).addTo(mappa);
 
 L.control.scale({ imperial: false }).addTo(mappa);
+
+// Pannello per accendere e spegnere i livelli (chiuso su schermi piccoli)
+export const pannelloLivelli = L.control
+  .layers(null, null, { position: "topright", collapsed: window.innerWidth < 800 })
+  .addTo(mappa);
+
+// Legenda unica: ogni livello aggiunge la sua voce
+const legenda = L.control({ position: "bottomleft" });
+legenda.onAdd = () => L.DomUtil.create("div", "legenda");
+legenda.addTo(mappa);
+
+export function voceLegenda(html) {
+  const voce = L.DomUtil.create("div", "voce-legenda", legenda.getContainer());
+  voce.innerHTML = html;
+}

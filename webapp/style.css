@@ -68,7 +68,9 @@ header {
   font-size: 12px;
   line-height: 1.6;
 }
-.legenda .nave { display: inline-block; width: 14px; vertical-align: middle; }
+.legenda .nave { display: inline-block; width: 18px; text-align: center; vertical-align: middle; }
+.legenda svg { vertical-align: middle; }
+.voce-legenda + .voce-legenda { border-top: 1px solid var(--bordo); margin-top: 4px; padding-top: 4px; }
 .legenda .nota { color: var(--testo-tenue); }
 
 .scheda-nave h3 { margin: 0 0 6px; font-size: 15px; }
