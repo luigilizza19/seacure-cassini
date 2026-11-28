@@ -1,51 +1,51 @@
-// SeaCure, webapp: punto di partenza.
-// Passo 1: mappa di base e pannello con le schede. Passo 2: navi AIS finlandesi in tempo reale.
-// Passo 3: cavi e condotte sottomarine. Passo 4: storico delle navi dalle registrazioni.
-// Passo 5: passaggi di Sentinel-1, radar contro AIS. Passo 6: punteggio di rischio e classifica.
-// In più: ricevitore GNSS dichiarato e zone di interferenza GNSS stimate dall'AIS (notebook 06), caso Eagle S
-// (notebook 07) e "chi può aver tagliato questo cavo?" (js/sospetti.js).
+// SeaCure webapp: entry point.
+// Step 1: base map and side panel with tabs. Step 2: live Finnish AIS ships.
+// Step 3: subsea cables and pipelines. Step 4: vessel history from the recordings.
+// Step 5: Sentinel-1 passes, radar against AIS. Step 6: risk score and ranking.
+// Plus: declared GNSS receiver and GNSS interference zones estimated from AIS (notebook 06), the Eagle S case
+// (notebook 07) and "Who could have cut this cable?" (js/suspects.js).
 
-import "./mappa.js";
-import { avviaLive, apriNave, eLive, ridisegna } from "./live.js";
-import { caricaCavi } from "./cavi.js";
-import { caricaStorico } from "./storico.js";
-import { caricaPassaggi } from "./passaggi.js";
-import { caricaRischio, impostaAzioni } from "./rischio.js";
-import { apriBornholm, chiudiBornholm } from "./bornholm.js";
-import { avviaRicevitori } from "./ricevitori.js";
-import { caricaInterferenze } from "./interferenze.js";
-import { apriEagle, chiudiEagle } from "./eagles.js";
-import { avviaTaglio } from "./taglio.js";
-import { togliSegno } from "./sospetti.js";
+import "./map.js";
+import { startLive, openShip, isLive, redraw } from "./live.js";
+import { loadCables } from "./cables.js";
+import { loadHistory } from "./history.js";
+import { loadPasses } from "./passes.js";
+import { loadRisk, setActions } from "./risk.js";
+import { openBornholm, closeBornholm } from "./bornholm.js";
+import { startReceivers } from "./receivers.js";
+import { loadInterference } from "./interference.js";
+import { openEagleS, closeEagleS } from "./eagle_s.js";
+import { startCableCut } from "./cable_cut.js";
+import { clearMark } from "./suspects.js";
 
-// Schede del pannello laterale
-const pulsanti = document.querySelectorAll("[data-scheda]");
-pulsanti.forEach((p) => p.addEventListener("click", () => mostraScheda(p.dataset.scheda)));
+// Tabs of the side panel
+const buttons = document.querySelectorAll("[data-tab]");
+buttons.forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 
-function mostraScheda(nome) {
-  pulsanti.forEach((p) => p.setAttribute("aria-selected", String(p.dataset.scheda === nome)));
-  document.querySelectorAll(".scheda").forEach((s) => {
-    s.hidden = s.id !== `scheda-${nome}`;
+function showTab(name) {
+  buttons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  document.querySelectorAll(".tab").forEach((t) => {
+    t.hidden = t.id !== `tab-${name}`;
   });
-  togliSegno(); // il segno di "Who could have cut..." appartiene alla scheda che si lascia
-  // L'esempio di Bornholm porta la mappa sullo stretto; uscendo dalla scheda il replay si ferma
-  if (nome === "bornholm") apriBornholm().catch((errore) => console.error("Bornholm:", errore));
-  else chiudiBornholm();
-  // Il caso Eagle S è nelle stesse acque delle navi live di oggi: spegne i livelli di oggi finché la scheda è aperta
-  if (nome === "eagles") apriEagle().catch((errore) => console.error("Eagle S:", errore));
-  else chiudiEagle();
+  clearMark(); // the "Who could have cut..." mark belongs to the tab being left
+  // The Bornholm example moves the map to the strait; leaving the tab stops the replay
+  if (name === "bornholm") openBornholm().catch((error) => console.error("Bornholm:", error));
+  else closeBornholm();
+  // The Eagle S case is in the same waters as today's live ships: it hides today's layers while its tab is open
+  if (name === "eagle-s") openEagleS().catch((error) => console.error("Eagle S:", error));
+  else closeEagleS();
 }
 
-// La classifica del rischio apre le navi live sulla mappa
-impostaAzioni({ eLive, apri: apriNave });
+// The risk ranking opens live ships on the map
+setActions({ isLive, open: openShip });
 
-caricaCavi().catch((errore) => console.error("Cavi:", errore));
-caricaStorico()
-  .then(() => caricaRischio()) // il rischio usa lo storico per trovare l'ultimo luogo delle navi non live
-  .then(() => ridisegna())     // le navi live prendono il colore del loro livello di rischio
-  .catch((errore) => console.error("Storico e rischio:", errore));
-caricaPassaggi().catch((errore) => console.error("Passaggi:", errore));
-avviaLive(document.getElementById("stato"));
-avviaRicevitori(); // livello "GNSS receiver", spento all'apertura
-caricaInterferenze().catch((errore) => console.error("Interferenze GNSS:", errore)); // livello spento all'apertura
-avviaTaglio(); // clic su un cavo: "Cable cut now? Who could have done it"
+loadCables().catch((error) => console.error("Cables:", error));
+loadHistory()
+  .then(() => loadRisk()) // the risk ranking uses the history to find the last place of ships that are not live
+  .then(() => redraw())   // live ships take the colour of their risk level
+  .catch((error) => console.error("History and risk:", error));
+loadPasses().catch((error) => console.error("Passes:", error));
+startLive(document.getElementById("status"));
+startReceivers(); // "GNSS receiver" layer, off when the page opens
+loadInterference().catch((error) => console.error("GNSS interference:", error)); // layer off when the page opens
+startCableCut(); // click on a cable: "Cable cut now? Who could have done it"

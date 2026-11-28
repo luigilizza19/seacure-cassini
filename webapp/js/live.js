@@ -1,233 +1,233 @@
-// Navi dell'AIS finlandese in tempo reale (Digitraffic, Fintraffic).
-// Il browser interroga direttamente l'API: Digitraffic permette le chiamate da altri siti (CORS).
-// Digitraffic non conserva lo storico: la traccia di ogni nave è quella vista da quando la pagina è aperta.
+// Live Finnish AIS ships (Digitraffic, Fintraffic).
+// The browser queries the API directly: Digitraffic allows calls from other sites (CORS).
+// Digitraffic keeps no history: the track of each ship is what has been seen since the page was opened.
 
-import { mappa, pannelloLivelli, voceLegenda } from "./mappa.js";
+import { map, layersControl, legendItem } from "./map.js";
 import * as ais from "./ais.js";
-import { sezioneStorico } from "./storico.js";
-import { listeDi, livelloDi, sezioneRischio } from "./rischio.js";
+import { historySection } from "./history.js";
+import { listsOf, levelOf, riskSection } from "./risk.js";
 
 const API = "https://meri.digitraffic.fi/api/ais/v1";
-const INTESTAZIONI = { "Digitraffic-User": "SeaCure-webapp" };
-const OGNI = 30_000;                 // ms tra due interrogazioni delle posizioni
-const ANAGRAFICA_OGNI = 15 * 60_000; // ms tra due aggiornamenti di nomi, tipi e dimensioni
-const MARGINE = 60_000;              // ms: si richiedono le posizioni dall'ultima interrogazione meno questo margine
-const SBIADITA_MIN = 15;             // minuti senza posizioni nuove: la nave si vede sbiadita
-const NASCOSTA_MIN = 60;             // minuti senza posizioni nuove: la nave non si mostra più
-const FERMA_NODI = 0.5;              // sotto questa velocità la nave è un punto, sopra una freccia
-const MAX_STORIA = 500;              // posizioni tenute in memoria per nave
+const HEADERS = { "Digitraffic-User": "SeaCure-webapp" };
+const EVERY = 30_000;                // ms between two position queries
+const VESSELS_EVERY = 15 * 60_000;   // ms between two updates of names, types and dimensions
+const MARGIN = 60_000;               // ms: positions are asked from the last query minus this margin
+const FADED_MIN = 15;                // minutes with no new position: the ship is shown faded
+const HIDDEN_MIN = 60;               // minutes with no new position: the ship is no longer shown
+const STOPPED_KN = 0.5;              // below this speed the ship is a dot, above an arrow
+const MAX_TRACK = 500;               // positions kept in memory per ship
 
-// mmsi -> { pos: proprietà dell'ultima posizione + lat, lon; storia: [[lat, lon, ms, sog]]; marker }
-export const navi = new Map();
-let anagrafica = new Map();
-let ultimaRichiesta = null;
-let ultimaAnagrafica = 0;
-let elStato = null;
+// mmsi -> { pos: properties of the last position + lat, lon; track: [[lat, lon, ms, sog]]; marker }
+export const ships = new Map();
+let vessels = new Map();
+let lastQuery = null;
+let lastVessels = 0;
+let statusEl = null;
 
-const livello = L.layerGroup().addTo(mappa);
-const traccia = L.polyline([], { color: "#0b6e99", weight: 2, opacity: 0.8 });
-mappa.attributionControl.addAttribution("AIS &copy; Fintraffic / Digitraffic, CC BY 4.0");
+const layer = L.layerGroup().addTo(map);
+const trackLine = L.polyline([], { color: "#0b6e99", weight: 2, opacity: 0.8 });
+map.attributionControl.addAttribution("AIS &copy; Fintraffic / Digitraffic, CC BY 4.0");
 
-async function chiedi(percorso, parametri = {}) {
-  const url = new URL(API + percorso);
-  for (const [k, v] of Object.entries(parametri)) url.searchParams.set(k, v);
-  const r = await fetch(url, { headers: INTESTAZIONI });
-  if (!r.ok) throw new Error(`${percorso}: HTTP ${r.status}`);
+async function ask(path, params = {}) {
+  const url = new URL(API + path);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  const r = await fetch(url, { headers: HEADERS });
+  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 }
 
-async function aggiornaAnagrafica() {
-  const elenco = await chiedi("/vessels");
-  anagrafica = new Map(elenco.map((v) => [v.mmsi, v]));
-  ultimaAnagrafica = Date.now();
+async function updateVessels() {
+  const list = await ask("/vessels");
+  vessels = new Map(list.map((v) => [v.mmsi, v]));
+  lastVessels = Date.now();
 }
 
-function minutiDa(ms) {
+function minutesSince(ms) {
   return (Date.now() - ms) / 60_000;
 }
 
-function nome(mmsi) {
-  return ais.pulisci(anagrafica.get(mmsi)?.name) || `MMSI ${mmsi}`;
+function name(mmsi) {
+  return ais.clean(vessels.get(mmsi)?.name) || `MMSI ${mmsi}`;
 }
 
-// Freccia orientata secondo la prua (o la rotta) per le navi in moto, punto per quelle ferme;
-// colore secondo il livello di rischio (notebook 04)
-function aspetto(mmsi, pos) {
-  const v = ais.velocita(pos.sog);
-  const dir = ais.prua(pos.heading) ?? ais.rotta(pos.cog);
-  const inMoto = v != null && v >= FERMA_NODI && dir != null;
-  const sbiadita = minutiDa(pos.timestampExternal) > SBIADITA_MIN;
-  return { inMoto, dir: inMoto ? Math.round(dir) : 0, sbiadita, rischio: livelloDi(mmsi), lista: listeDi(mmsi).length > 0 };
+// Arrow oriented by heading (or course) for moving ships, dot for stationary ones;
+// colour by risk level (notebook 04)
+function look(mmsi, pos) {
+  const v = ais.speed(pos.sog);
+  const dir = ais.heading(pos.heading) ?? ais.course(pos.cog);
+  const moving = v != null && v >= STOPPED_KN && dir != null;
+  const faded = minutesSince(pos.timestampExternal) > FADED_MIN;
+  return { moving, dir: moving ? Math.round(dir) : 0, faded, risk: levelOf(mmsi), listed: listsOf(mmsi).length > 0 };
 }
 
-function icona({ inMoto, dir, sbiadita, rischio, lista }) {
-  // Contorno viola per le navi nelle liste di sanzioni o della flotta ombra
-  const classi = `nave ${inMoto ? "in-moto" : "ferma"}${sbiadita ? " sbiadita" : ""} rischio-${rischio}${lista ? " sanzionata" : ""}`;
-  // Le navi a rischio alto e medio sono più grandi, per vederle subito; quelle in lista un po' di più, per il contorno
-  const k = (rischio === "high" ? 1.6 : rischio === "medium" ? 1.3 : 1) * (lista ? 1.25 : 1);
-  const [l, a] = inMoto ? [12 * k, 16 * k] : [8 * k, 8 * k];
-  const html = inMoto
-    ? `<svg viewBox="0 0 12 16" width="${l}" height="${a}" style="transform: rotate(${dir}deg)"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg>`
-    : `<svg viewBox="0 0 8 8" width="${l}" height="${a}"><circle cx="4" cy="4" r="3"/></svg>`;
-  return L.divIcon({ className: classi, html, iconSize: [l, a] });
+function icon({ moving, dir, faded, risk, listed }) {
+  // Purple outline for ships on sanctions or shadow-fleet lists
+  const classes = `ship ${moving ? "moving" : "stationary"}${faded ? " faded" : ""} risk-${risk}${listed ? " listed" : ""}`;
+  // High and medium risk ships are larger, to be seen at once; listed ones a bit more, for the outline
+  const k = (risk === "high" ? 1.6 : risk === "medium" ? 1.3 : 1) * (listed ? 1.25 : 1);
+  const [w, h] = moving ? [12 * k, 16 * k] : [8 * k, 8 * k];
+  const html = moving
+    ? `<svg viewBox="0 0 12 16" width="${w}" height="${h}" style="transform: rotate(${dir}deg)"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg>`
+    : `<svg viewBox="0 0 8 8" width="${w}" height="${h}"><circle cx="4" cy="4" r="3"/></svg>`;
+  return L.divIcon({ className: classes, html, iconSize: [w, h] });
 }
 
-function ora(ms) {
+function clock(ms) {
   return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
-function riga(etichetta, valore) {
-  return valore == null || valore === "" ? "" : `<tr><th>${etichetta}</th><td>${valore}</td></tr>`;
+function row(label, value) {
+  return value == null || value === "" ? "" : `<tr><th>${label}</th><td>${value}</td></tr>`;
 }
 
-function scheda(mmsi) {
-  const n = navi.get(mmsi);
-  const p = n.pos;
-  const info = anagrafica.get(mmsi) || {};
-  const v = ais.velocita(p.sog);
-  const c = ais.rotta(p.cog);
-  const l = ais.lunghezza(info);
-  const min = Math.round(minutiDa(p.timestampExternal));
-  return `<div class="scheda-nave">
-    <h3>${nome(mmsi)}</h3>
-    ${sezioneRischio(mmsi)}
+function card(mmsi) {
+  const s = ships.get(mmsi);
+  const p = s.pos;
+  const info = vessels.get(mmsi) || {};
+  const v = ais.speed(p.sog);
+  const c = ais.course(p.cog);
+  const l = ais.length(info);
+  const min = Math.round(minutesSince(p.timestampExternal));
+  return `<div class="ship-card">
+    <h3>${name(mmsi)}</h3>
+    ${riskSection(mmsi)}
     <table>
-      ${riga("MMSI", mmsi)}
-      ${riga("IMO", info.imo || null)}
-      ${riga("Type", ais.tipoNave(info.shipType))}
-      ${riga("Length", l ? `${l} m` : null)}
-      ${riga("Status", ais.statoNav(p.navStat))}
-      ${riga("Speed", v != null ? `${v.toFixed(1)} kn` : "not available")}
-      ${riga("Course", c != null ? `${Math.round(c)}°` : null)}
-      ${riga("Destination", ais.pulisci(info.destination) || null)}
-      ${riga("Position receiver", ais.ricevitore(info.posType))}
-      ${riga("GNSS status", ais.statoGnss(p.timestamp))}
-      ${riga("Last position", `${ora(p.timestampExternal)} (${min < 1 ? "just now" : `${min} min ago`})`)}
-      ${riga("Seen this session", `${n.storia.length} position${n.storia.length === 1 ? "" : "s"}`)}
+      ${row("MMSI", mmsi)}
+      ${row("IMO", info.imo || null)}
+      ${row("Type", ais.shipType(info.shipType))}
+      ${row("Length", l ? `${l} m` : null)}
+      ${row("Status", ais.navStatus(p.navStat))}
+      ${row("Speed", v != null ? `${v.toFixed(1)} kn` : "not available")}
+      ${row("Course", c != null ? `${Math.round(c)}°` : null)}
+      ${row("Destination", ais.clean(info.destination) || null)}
+      ${row("Position receiver", ais.receiver(info.posType))}
+      ${row("GNSS status", ais.gnssStatus(p.timestamp))}
+      ${row("Last position", `${clock(p.timestampExternal)} (${min < 1 ? "just now" : `${min} min ago`})`)}
+      ${row("Seen this session", `${s.track.length} position${s.track.length === 1 ? "" : "s"}`)}
     </table>
-    ${sezioneStorico(mmsi)}
+    ${historySection(mmsi)}
   </div>`;
 }
 
-function aggiungi(f) {
+function add(f) {
   const mmsi = f.mmsi ?? f.properties.mmsi;
-  if (!ais.eNave(mmsi)) return;
+  if (!ais.isShip(mmsi)) return;
   const [lon, lat] = f.geometry.coordinates;
   const pos = { ...f.properties, lat, lon };
-  let n = navi.get(mmsi);
-  if (!n) {
-    n = { pos, storia: [], marker: null, chiave: "" };
-    navi.set(mmsi, n);
-  } else if (pos.timestampExternal <= n.pos.timestampExternal) {
-    return; // posizione già vista o più vecchia
+  let s = ships.get(mmsi);
+  if (!s) {
+    s = { pos, track: [], marker: null, key: "" };
+    ships.set(mmsi, s);
+  } else if (pos.timestampExternal <= s.pos.timestampExternal) {
+    return; // position already seen or older
   }
-  n.pos = pos;
-  n.storia.push([lat, lon, pos.timestampExternal, pos.sog]);
-  if (n.storia.length > MAX_STORIA) n.storia.shift();
+  s.pos = pos;
+  s.track.push([lat, lon, pos.timestampExternal, pos.sog]);
+  if (s.track.length > MAX_TRACK) s.track.shift();
 }
 
-// Allinea i marker sulla mappa alle ultime posizioni; ritorna il numero di navi mostrate
-function disegna() {
-  let mostrate = 0;
-  for (const [mmsi, n] of navi) {
-    const visibile = minutiDa(n.pos.timestampExternal) <= NASCOSTA_MIN;
-    if (!visibile) {
-      if (n.marker) {
-        livello.removeLayer(n.marker);
-        n.marker = null;
+// Aligns the markers on the map with the latest positions; returns the number of ships shown
+function draw() {
+  let shown = 0;
+  for (const [mmsi, s] of ships) {
+    const visible = minutesSince(s.pos.timestampExternal) <= HIDDEN_MIN;
+    if (!visible) {
+      if (s.marker) {
+        layer.removeLayer(s.marker);
+        s.marker = null;
       }
       continue;
     }
-    mostrate++;
-    const a = aspetto(mmsi, n.pos);
-    const chiave = `${a.inMoto}|${a.dir}|${a.sbiadita}|${a.rischio}|${a.lista}`;
-    if (!n.marker) {
-      // Le navi a rischio stanno sopra le altre
-      const sopra = { high: 1000, medium: 500, low: 100 }[a.rischio] ?? 0;
-      n.marker = L.marker([n.pos.lat, n.pos.lon], { icon: icona(a), keyboard: false, zIndexOffset: sopra })
-        .bindTooltip(() => nome(mmsi), { direction: "top", offset: [0, -6] })
-        .bindPopup(() => scheda(mmsi), { maxWidth: 320 })
-        .on("popupopen", () => mostraTraccia(mmsi))
-        .on("popupclose", () => traccia.remove());
-      livello.addLayer(n.marker);
+    shown++;
+    const a = look(mmsi, s.pos);
+    const key = `${a.moving}|${a.dir}|${a.faded}|${a.risk}|${a.listed}`;
+    if (!s.marker) {
+      // Risky ships sit above the others
+      const above = { high: 1000, medium: 500, low: 100 }[a.risk] ?? 0;
+      s.marker = L.marker([s.pos.lat, s.pos.lon], { icon: icon(a), keyboard: false, zIndexOffset: above })
+        .bindTooltip(() => name(mmsi), { direction: "top", offset: [0, -6] })
+        .bindPopup(() => card(mmsi), { maxWidth: 320 })
+        .on("popupopen", () => showTrack(mmsi))
+        .on("popupclose", () => trackLine.remove());
+      layer.addLayer(s.marker);
     } else {
-      n.marker.setLatLng([n.pos.lat, n.pos.lon]);
-      if (chiave !== n.chiave) {
-        n.marker.setIcon(icona(a));
-        n.marker.setZIndexOffset({ high: 1000, medium: 500, low: 100 }[a.rischio] ?? 0);
+      s.marker.setLatLng([s.pos.lat, s.pos.lon]);
+      if (key !== s.key) {
+        s.marker.setIcon(icon(a));
+        s.marker.setZIndexOffset({ high: 1000, medium: 500, low: 100 }[a.risk] ?? 0);
       }
     }
-    n.chiave = chiave;
+    s.key = key;
   }
-  return mostrate;
+  return shown;
 }
 
-// Ridisegna subito tutte le navi (per esempio quando arrivano i punteggi di rischio)
-export function ridisegna() {
-  disegna();
+// Redraws all ships at once (for example when the risk scores arrive)
+export function redraw() {
+  draw();
 }
 
-// Dati statici della nave (anagrafica Digitraffic): nome, tipo, dimensioni, ricevitore dichiarato...
-export function infoNave(mmsi) {
-  return anagrafica.get(mmsi) ?? {};
+// Static data of the ship (Digitraffic): name, type, dimensions, declared receiver...
+export function shipInfo(mmsi) {
+  return vessels.get(mmsi) ?? {};
 }
 
-// La nave è sulla mappa live in questo momento?
-export function eLive(mmsi) {
-  return Boolean(navi.get(mmsi)?.marker);
+// Is the ship on the live map right now?
+export function isLive(mmsi) {
+  return Boolean(ships.get(mmsi)?.marker);
 }
 
-// Centra la mappa su una nave live e apre la sua scheda
-export function apriNave(mmsi) {
-  const n = navi.get(mmsi);
-  if (!n?.marker) return;
-  if (!mappa.hasLayer(livello)) livello.addTo(mappa);
-  mappa.setView(n.marker.getLatLng(), Math.max(mappa.getZoom(), 9));
-  n.marker.openPopup();
+// Centres the map on a live ship and opens its card
+export function openShip(mmsi) {
+  const s = ships.get(mmsi);
+  if (!s?.marker) return;
+  if (!map.hasLayer(layer)) layer.addTo(map);
+  map.setView(s.marker.getLatLng(), Math.max(map.getZoom(), 9));
+  s.marker.openPopup();
 }
 
-function mostraTraccia(mmsi) {
-  traccia.setLatLngs(navi.get(mmsi).storia.map(([lat, lon]) => [lat, lon])).addTo(mappa);
+function showTrack(mmsi) {
+  trackLine.setLatLngs(ships.get(mmsi).track.map(([lat, lon]) => [lat, lon])).addTo(map);
 }
 
-function stato(testo, classe) {
-  elStato.textContent = testo;
-  elStato.className = `stato ${classe}`;
+function status(text, cls) {
+  statusEl.textContent = text;
+  statusEl.className = `status ${cls}`;
 }
 
-async function giro() {
-  if (document.hidden) return; // scheda del browser in secondo piano: niente richieste
+async function round() {
+  if (document.hidden) return; // browser tab in the background: no requests
   try {
-    if (Date.now() - ultimaAnagrafica > ANAGRAFICA_OGNI) await aggiornaAnagrafica();
-    const inizio = Date.now();
-    // La prima volta tutte le ultime posizioni (anche di ore fa), poi solo quelle nuove
-    const parametri = ultimaRichiesta ? { from: ultimaRichiesta - MARGINE } : {};
-    const dati = await chiedi("/locations", parametri);
-    ultimaRichiesta = inizio;
-    dati.features.forEach(aggiungi);
-    const mostrate = disegna();
-    stato(`Live AIS · ${mostrate} vessels · updated ${ora(Date.now())}`, "attivo");
-    document.dispatchEvent(new CustomEvent("live-aggiornato"));
-  } catch (errore) {
-    console.error("AIS live:", errore);
-    stato("Live AIS: connection lost, retrying…", "errore");
+    if (Date.now() - lastVessels > VESSELS_EVERY) await updateVessels();
+    const started = Date.now();
+    // The first time all the latest positions (even hours old), then only the new ones
+    const params = lastQuery ? { from: lastQuery - MARGIN } : {};
+    const data = await ask("/locations", params);
+    lastQuery = started;
+    data.features.forEach(add);
+    const shown = draw();
+    status(`Live AIS · ${shown} vessels · updated ${clock(Date.now())}`, "active");
+    document.dispatchEvent(new CustomEvent("live-updated"));
+  } catch (error) {
+    console.error("Live AIS:", error);
+    status("Live AIS: connection lost, retrying…", "error");
   }
 }
 
-function legenda() {
-  voceLegenda(`<div><span class="nave in-moto"><svg viewBox="0 0 12 16" width="10" height="13"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg></span> Moving vessel</div>
-    <div><span class="nave ferma"><svg viewBox="0 0 8 8" width="8" height="8"><circle cx="4" cy="4" r="3"/></svg></span> Stationary vessel</div>
-    <div class="nota">Faded: no update for ${SBIADITA_MIN}+ min</div>`);
+function legend() {
+  legendItem(`<div><span class="ship moving"><svg viewBox="0 0 12 16" width="10" height="13"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg></span> Moving vessel</div>
+    <div><span class="ship stationary"><svg viewBox="0 0 8 8" width="8" height="8"><circle cx="4" cy="4" r="3"/></svg></span> Stationary vessel</div>
+    <div class="note">Faded: no update for ${FADED_MIN}+ min</div>`);
 }
 
-export function avviaLive(elemento) {
-  elStato = elemento;
-  stato("Live AIS: connecting…", "");
-  pannelloLivelli.addOverlay(livello, "Live AIS vessels (Finland)");
-  legenda();
-  giro();
-  setInterval(giro, OGNI);
+export function startLive(element) {
+  statusEl = element;
+  status("Live AIS: connecting…", "");
+  layersControl.addOverlay(layer, "Live AIS vessels (Finland)");
+  legend();
+  round();
+  setInterval(round, EVERY);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) giro(); // tornati sulla scheda: aggiornamento subito
+    if (!document.hidden) round(); // back on the tab: update at once
   });
 }

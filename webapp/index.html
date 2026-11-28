@@ -4,22 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SeaCure</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M6 0 L12 16 L6 12 L0 16 Z' fill='%230b6e99'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <div class="titolo">
+    <div class="title">
       <h1>SeaCure</h1>
       <p>Early warning for subsea cables in the Baltic Sea</p>
     </div>
-    <div id="stato" class="stato">Live AIS: not connected</div>
+    <div id="status" class="status">Live AIS: not connected</div>
   </header>
 
-  <!-- Aperta con un doppio clic (file://) la pagina non può leggere i suoi file di dati: lo diciamo subito.
-       Script classico, non modulo: funziona anche dove il browser blocca i moduli aperti da file. -->
-  <div id="avviso-file" class="avviso-file" hidden>
+  <!-- Opened by double-clicking (file://) the page cannot read its data files: say so at once.
+       A classic script, not a module: it works even where the browser blocks modules opened from files. -->
+  <div id="file-warning" class="file-warning" hidden>
     <strong>SeaCure must be opened through a local server, not by double-clicking the file.</strong>
     Otherwise the browser blocks the data files (cables, radar passes, risk ranking, Bornholm example).
     On Windows double-click <code>open_webapp.bat</code> in the repository folder; on Mac <code>open_webapp.command</code>.
@@ -27,48 +28,48 @@
     <a href="http://localhost:8792">http://localhost:8792</a>.
   </div>
   <script>
-    if (location.protocol === "file:") document.getElementById("avviso-file").hidden = false;
+    if (location.protocol === "file:") document.getElementById("file-warning").hidden = false;
   </script>
 
   <main>
-    <div id="mappa" aria-label="Map of the Baltic Sea"></div>
+    <div id="map" aria-label="Map of the Baltic Sea"></div>
 
-    <aside id="pannello">
-      <nav class="schede" role="tablist">
-        <button role="tab" data-scheda="rischio" aria-selected="true">Risk ranking</button>
-        <button role="tab" data-scheda="passaggi" aria-selected="false">Sentinel-1 passes</button>
-        <button role="tab" data-scheda="bornholm" aria-selected="false">Bornholm example</button>
-        <button role="tab" data-scheda="eagles" aria-selected="false">Eagle S case</button>
+    <aside id="panel">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="risk" aria-selected="true">Risk ranking</button>
+        <button role="tab" data-tab="passes" aria-selected="false">Sentinel-1 passes</button>
+        <button role="tab" data-tab="bornholm" aria-selected="false">Bornholm example</button>
+        <button role="tab" data-tab="eagle-s" aria-selected="false">Eagle S case</button>
       </nav>
 
-      <section id="scheda-rischio" class="scheda" role="tabpanel">
+      <section id="tab-risk" class="tab" role="tabpanel">
         <h2>Risk ranking</h2>
-        <p class="vuoto">Score 0–100 from recorded behaviour: slowdowns over cables, spoofing, AIS switched off, and the Sentinel-1 radar check. Click a vessel to find it on the map.</p>
-        <div class="filtri" role="group" aria-label="Filter the ranking">
-          <button data-filtro="tutte" aria-pressed="true">All vessels</button>
-          <button data-filtro="live" aria-pressed="false">Live now</button>
-          <button data-filtro="liste" aria-pressed="false">On sanctions lists</button>
-          <span id="conteggio-rischio" class="tenue"></span>
+        <p class="empty">Score 0–100 from recorded behaviour: slowdowns over cables, spoofing, AIS switched off, and the Sentinel-1 radar check. Click a vessel to find it on the map.</p>
+        <div class="filters" role="group" aria-label="Filter the ranking">
+          <button data-filter="all" aria-pressed="true">All vessels</button>
+          <button data-filter="live" aria-pressed="false">Live now</button>
+          <button data-filter="lists" aria-pressed="false">On sanctions lists</button>
+          <span id="risk-count" class="muted"></span>
         </div>
-        <p id="ora-rischio" class="tenue piccolo"></p>
-        <ol id="classifica" class="classifica"></ol>
-        <div id="riepilogo-storico" class="riepilogo"></div>
+        <p id="risk-time" class="muted small"></p>
+        <ol id="ranking" class="ranking"></ol>
+        <div id="history-summary" class="summary"></div>
       </section>
 
-      <section id="scheda-passaggi" class="scheda" role="tabpanel" hidden>
+      <section id="tab-passes" class="tab" role="tabpanel" hidden>
         <h2>Sentinel-1 passes</h2>
-        <p class="vuoto">At every pass the radar checks the AIS: it confirms declared positions, finds vessels that do not transmit and flags AIS positions it cannot see.</p>
-        <div id="elenco-passaggi"></div>
+        <p class="empty">At every pass the radar checks the AIS: it confirms declared positions, finds vessels that do not transmit and flags AIS positions it cannot see.</p>
+        <div id="pass-list"></div>
       </section>
 
-      <section id="scheda-bornholm" class="scheda" role="tabpanel" hidden>
+      <section id="tab-bornholm" class="tab" role="tabpanel" hidden>
         <h2>Bornholm example</h2>
-        <p class="vuoto">A real night replayed (15 November 2026), with a simulated anchor drag over C-Lion 1.</p>
+        <p class="empty">A real night replayed (15 November 2026), with a simulated anchor drag over C-Lion 1.</p>
       </section>
 
-      <section id="scheda-eagles" class="scheda" role="tabpanel" hidden>
+      <section id="tab-eagle-s" class="tab" role="tabpanel" hidden>
         <h2>Eagle S case</h2>
-        <p class="vuoto">The real AIS track of the Eagle S on 25 December 2024, when the Estlink 2 power cable failed.</p>
+        <p class="empty">The real AIS track of the Eagle S on 25 December 2024, when the Estlink 2 power cable failed.</p>
       </section>
     </aside>
   </main>

@@ -1,8 +1,9 @@
-# Pacchetti per la pipeline (Python 3.13). Installazione: pip install -r pipeline/requirements.txt
+# Pipeline packages (Python 3.13). Install with: pip install -r pipeline/requirements.txt
 geopandas==1.2.0
 numpy==2.5.5
 openeo==0.54.0
 pandas==2.3.3
+pillow==13.0.0
 pyarrow==26.0.1
 pyproj==3.8.0
 pystac-client==0.9.1

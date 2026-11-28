@@ -1,34 +1,34 @@
-// Decodifica dei campi AIS (standard ITU-R M.1371) così come arrivano da Digitraffic.
+// Decoding of the AIS fields (ITU-R M.1371 standard) as they arrive from Digitraffic.
 
-// Tipo di nave: codice a due cifre dell'AIS
-export function tipoNave(codice) {
-  if (!codice) return "Unknown";
-  if (codice >= 20 && codice <= 29) return "Wing in ground";
-  if (codice === 30) return "Fishing";
-  if (codice === 31 || codice === 32) return "Towing";
-  if (codice === 33) return "Dredging";
-  if (codice === 34) return "Diving operations";
-  if (codice === 35) return "Military";
-  if (codice === 36) return "Sailing";
-  if (codice === 37) return "Pleasure craft";
-  if (codice >= 40 && codice <= 49) return "High-speed craft";
-  if (codice === 50) return "Pilot";
-  if (codice === 51) return "Search and rescue";
-  if (codice === 52) return "Tug";
-  if (codice === 53) return "Port tender";
-  if (codice === 54) return "Anti-pollution";
-  if (codice === 55) return "Law enforcement";
-  if (codice === 58) return "Medical transport";
-  if (codice >= 60 && codice <= 69) return "Passenger";
-  if (codice >= 70 && codice <= 79) return "Cargo";
-  if (codice >= 80 && codice <= 89) return "Tanker";
+// Ship type: two-digit AIS code
+export function shipType(code) {
+  if (!code) return "Unknown";
+  if (code >= 20 && code <= 29) return "Wing in ground";
+  if (code === 30) return "Fishing";
+  if (code === 31 || code === 32) return "Towing";
+  if (code === 33) return "Dredging";
+  if (code === 34) return "Diving operations";
+  if (code === 35) return "Military";
+  if (code === 36) return "Sailing";
+  if (code === 37) return "Pleasure craft";
+  if (code >= 40 && code <= 49) return "High-speed craft";
+  if (code === 50) return "Pilot";
+  if (code === 51) return "Search and rescue";
+  if (code === 52) return "Tug";
+  if (code === 53) return "Port tender";
+  if (code === 54) return "Anti-pollution";
+  if (code === 55) return "Law enforcement";
+  if (code === 58) return "Medical transport";
+  if (code >= 60 && code <= 69) return "Passenger";
+  if (code >= 70 && code <= 79) return "Cargo";
+  if (code >= 80 && code <= 89) return "Tanker";
   return "Other";
 }
 
-// L'AIS danese dà il tipo già come testo ("Cargo", "Tanker"...), quello finlandese come codice numerico
-export const tipoNaveTesto = (tipo) => (typeof tipo === "string" ? tipo : tipoNave(tipo));
+// The Danish AIS gives the type already as text ("Cargo", "Tanker"...), the Finnish one as a numeric code
+export const shipTypeText = (type) => (typeof type === "string" ? type : shipType(type));
 
-const STATI = {
+const NAV_STATUS = {
   0: "Under way using engine",
   1: "At anchor",
   2: "Not under command",
@@ -41,12 +41,12 @@ const STATI = {
   14: "AIS-SART active",
 };
 
-// Stato di navigazione dichiarato dall'equipaggio
-export const statoNav = (codice) => STATI[codice] ?? "Not defined";
+// Navigational status declared by the crew
+export const navStatus = (code) => NAV_STATUS[code] ?? "Not defined";
 
-// Ricevitore di posizione dichiarato nei dati statici AIS (campo "type of EPFD", posType in Digitraffic).
-// È l'unico dato su Galileo che l'AIS porta: se la posizione sia autenticata (OSNMA) non viene trasmesso.
-const RICEVITORI = {
+// Position receiver declared in the AIS static data ("type of EPFD" field, posType in Digitraffic).
+// It is the only Galileo-related data AIS carries: whether the position is authenticated (OSNMA) is not transmitted.
+const RECEIVERS = {
   0: "not declared",
   1: "GPS only",
   2: "GLONASS only",
@@ -58,38 +58,38 @@ const RICEVITORI = {
   8: "Galileo",
   15: "internal GNSS (systems not stated)",
 };
-export const ricevitore = (posType) => RICEVITORI[posType] ?? "not declared";
+export const receiver = (posType) => RECEIVERS[posType] ?? "not declared";
 
-// Stato del GNSS dal campo "time stamp" dei messaggi di posizione (0-59 è il secondo UTC del fix):
-// 62 posizione stimata, 63 sistema di posizione non funzionante. Segno possibile di disturbo (notebook 06).
-export function statoGnss(timestamp) {
+// GNSS status from the "time stamp" field of position messages (0-59 is the UTC second of the fix):
+// 62 dead reckoning, 63 positioning system inoperative. A possible sign of interference (notebook 06).
+export function gnssStatus(timestamp) {
   if (timestamp === 63) return "positioning system inoperative";
   if (timestamp === 62) return "dead reckoning (estimated position)";
   return null;
 }
 
-// Gruppo per la mappa: galileo, gps, gps-glonass, interno (sistemi non dichiarati), nd (non dichiarato)
-export function gruppoRicevitore(posType) {
+// Group for the map: galileo, gps, gps-glonass, internal (systems not stated), undeclared
+export function receiverGroup(posType) {
   if (posType === 8) return "galileo";
   if (posType === 1) return "gps";
   if (posType === 2 || posType === 3) return "gps-glonass";
-  if (posType === 6 || posType === 15) return "interno";
-  return "nd";
+  if (posType === 6 || posType === 15) return "internal";
+  return "undeclared";
 }
 
-// Valori "non disponibile" dello standard: velocità 102,3 nodi, rotta 360°, prua 511°
-export const velocita = (sog) => (sog == null || sog >= 102.2 ? null : sog);
-export const rotta = (cog) => (cog == null || cog >= 360 ? null : cog);
-export const prua = (heading) => (heading == null || heading >= 360 ? null : heading);
+// "Not available" values of the standard: speed 102.3 knots, course 360°, heading 511°
+export const speed = (sog) => (sog == null || sog >= 102.2 ? null : sog);
+export const course = (cog) => (cog == null || cog >= 360 ? null : cog);
+export const heading = (h) => (h == null || h >= 360 ? null : h);
 
-// Lunghezza in metri: distanza dell'antenna da prua (A) più quella da poppa (B)
-export function lunghezza(info) {
+// Length in metres: distance of the antenna from the bow (A) plus that from the stern (B)
+export function length(info) {
   const l = (info?.referencePointA || 0) + (info?.referencePointB || 0);
   return l > 0 ? l : null;
 }
 
-// I nomi AIS hanno spazi e "@" di riempimento in fondo
-export const pulisci = (testo) => (testo || "").replace(/@+/g, "").trim();
+// AIS names have trailing spaces and "@" padding
+export const clean = (text) => (text || "").replace(/@+/g, "").trim();
 
-// Solo MMSI di navi (9 cifre, prima cifra 2–7): niente boe virtuali, stazioni costiere, aerei SAR
-export const eNave = (mmsi) => mmsi >= 200000000 && mmsi < 800000000;
+// Only ship MMSIs (9 digits, first digit 2–7): no virtual buoys, coastal stations, SAR aircraft
+export const isShip = (mmsi) => mmsi >= 200000000 && mmsi < 800000000;
