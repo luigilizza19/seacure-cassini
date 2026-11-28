@@ -30,6 +30,7 @@ Poi aprire http://localhost:8792 nel browser.
 | --- | --- |
 | `webapp/` | la pagina (HTML, CSS, JavaScript con Leaflet) e in `webapp/dati/` i file JSON che carica |
 | `pipeline/` | notebook Python che leggono i dati grezzi e preparano i file per la webapp |
+| `guide/` | `webapp.ipynb`: come funziona la webapp, file per file, con il codice JavaScript vero letto dai file |
 | `dati/` | dati grezzi: AIS registrato, cavi, ritagli Sentinel-1 (vedi `dati/LEGGIMI.md`) |
 
 La pipeline è fatta di **notebook Jupyter** in `pipeline/`, numerati nell'ordine in cui vanno eseguiti. Ogni
