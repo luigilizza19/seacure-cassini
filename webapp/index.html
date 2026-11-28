@@ -29,7 +29,13 @@
 
       <section id="scheda-rischio" class="scheda" role="tabpanel">
         <h2>Risk ranking</h2>
-        <p class="vuoto">Vessels ranked by risk score: past spoofing, dark periods and slowdowns over cables.</p>
+        <p class="vuoto">Score 0–100 from recorded behaviour: slowdowns over cables, spoofing, AIS switched off, and the Sentinel-1 radar check. Click a vessel to find it on the map.</p>
+        <div class="filtri" role="group" aria-label="Filter the ranking">
+          <button data-filtro="tutte" aria-pressed="true">All vessels</button>
+          <button data-filtro="live" aria-pressed="false">Live now</button>
+          <span id="conteggio-rischio" class="tenue"></span>
+        </div>
+        <ol id="classifica" class="classifica"></ol>
         <div id="riepilogo-storico" class="riepilogo"></div>
       </section>
 

@@ -5,6 +5,7 @@
 import { mappa, pannelloLivelli, voceLegenda } from "./mappa.js";
 import * as ais from "./ais.js";
 import { sezioneStorico } from "./storico.js";
+import { livelloDi, sezioneRischio } from "./rischio.js";
 
 const API = "https://meri.digitraffic.fi/api/ais/v1";
 const INTESTAZIONI = { "Digitraffic-User": "SeaCure-webapp" };
@@ -49,21 +50,25 @@ function nome(mmsi) {
   return ais.pulisci(anagrafica.get(mmsi)?.name) || `MMSI ${mmsi}`;
 }
 
-// Freccia orientata secondo la prua (o la rotta) per le navi in moto, punto per quelle ferme
-function aspetto(pos) {
+// Freccia orientata secondo la prua (o la rotta) per le navi in moto, punto per quelle ferme;
+// colore secondo il livello di rischio (notebook 04)
+function aspetto(mmsi, pos) {
   const v = ais.velocita(pos.sog);
   const dir = ais.prua(pos.heading) ?? ais.rotta(pos.cog);
   const inMoto = v != null && v >= FERMA_NODI && dir != null;
   const sbiadita = minutiDa(pos.timestampExternal) > SBIADITA_MIN;
-  return { inMoto, dir: inMoto ? Math.round(dir) : 0, sbiadita };
+  return { inMoto, dir: inMoto ? Math.round(dir) : 0, sbiadita, rischio: livelloDi(mmsi) };
 }
 
-function icona({ inMoto, dir, sbiadita }) {
-  const classi = `nave ${inMoto ? "in-moto" : "ferma"}${sbiadita ? " sbiadita" : ""}`;
+function icona({ inMoto, dir, sbiadita, rischio }) {
+  const classi = `nave ${inMoto ? "in-moto" : "ferma"}${sbiadita ? " sbiadita" : ""} rischio-${rischio}`;
+  // Le navi a rischio alto e medio sono più grandi, per vederle subito
+  const k = rischio === "high" ? 1.6 : rischio === "medium" ? 1.3 : 1;
+  const [l, a] = inMoto ? [12 * k, 16 * k] : [8 * k, 8 * k];
   const html = inMoto
-    ? `<svg viewBox="0 0 12 16" width="12" height="16" style="transform: rotate(${dir}deg)"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg>`
-    : `<svg viewBox="0 0 8 8" width="8" height="8"><circle cx="4" cy="4" r="3"/></svg>`;
-  return L.divIcon({ className: classi, html, iconSize: inMoto ? [12, 16] : [8, 8] });
+    ? `<svg viewBox="0 0 12 16" width="${l}" height="${a}" style="transform: rotate(${dir}deg)"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg>`
+    : `<svg viewBox="0 0 8 8" width="${l}" height="${a}"><circle cx="4" cy="4" r="3"/></svg>`;
+  return L.divIcon({ className: classi, html, iconSize: [l, a] });
 }
 
 function ora(ms) {
@@ -84,6 +89,7 @@ function scheda(mmsi) {
   const min = Math.round(minutiDa(p.timestampExternal));
   return `<div class="scheda-nave">
     <h3>${nome(mmsi)}</h3>
+    ${sezioneRischio(mmsi)}
     <table>
       ${riga("MMSI", mmsi)}
       ${riga("IMO", info.imo || null)}
@@ -130,10 +136,12 @@ function disegna() {
       continue;
     }
     mostrate++;
-    const a = aspetto(n.pos);
-    const chiave = `${a.inMoto}|${a.dir}|${a.sbiadita}`;
+    const a = aspetto(mmsi, n.pos);
+    const chiave = `${a.inMoto}|${a.dir}|${a.sbiadita}|${a.rischio}`;
     if (!n.marker) {
-      n.marker = L.marker([n.pos.lat, n.pos.lon], { icon: icona(a), keyboard: false })
+      // Le navi a rischio stanno sopra le altre
+      const sopra = { high: 1000, medium: 500, low: 100 }[a.rischio] ?? 0;
+      n.marker = L.marker([n.pos.lat, n.pos.lon], { icon: icona(a), keyboard: false, zIndexOffset: sopra })
         .bindTooltip(() => nome(mmsi), { direction: "top", offset: [0, -6] })
         .bindPopup(() => scheda(mmsi), { maxWidth: 320 })
         .on("popupopen", () => mostraTraccia(mmsi))
@@ -141,11 +149,33 @@ function disegna() {
       livello.addLayer(n.marker);
     } else {
       n.marker.setLatLng([n.pos.lat, n.pos.lon]);
-      if (chiave !== n.chiave) n.marker.setIcon(icona(a));
+      if (chiave !== n.chiave) {
+        n.marker.setIcon(icona(a));
+        n.marker.setZIndexOffset({ high: 1000, medium: 500, low: 100 }[a.rischio] ?? 0);
+      }
     }
     n.chiave = chiave;
   }
   return mostrate;
+}
+
+// Ridisegna subito tutte le navi (per esempio quando arrivano i punteggi di rischio)
+export function ridisegna() {
+  disegna();
+}
+
+// La nave è sulla mappa live in questo momento?
+export function eLive(mmsi) {
+  return Boolean(navi.get(mmsi)?.marker);
+}
+
+// Centra la mappa su una nave live e apre la sua scheda
+export function apriNave(mmsi) {
+  const n = navi.get(mmsi);
+  if (!n?.marker) return;
+  if (!mappa.hasLayer(livello)) livello.addTo(mappa);
+  mappa.setView(n.marker.getLatLng(), Math.max(mappa.getZoom(), 9));
+  n.marker.openPopup();
 }
 
 function mostraTraccia(mmsi) {
@@ -169,6 +199,7 @@ async function giro() {
     dati.features.forEach(aggiungi);
     const mostrate = disegna();
     stato(`Live AIS · ${mostrate} vessels · updated ${ora(Date.now())}`, "attivo");
+    document.dispatchEvent(new CustomEvent("live-aggiornato"));
   } catch (errore) {
     console.error("AIS live:", errore);
     stato("Live AIS: connection lost, retrying…", "errore");

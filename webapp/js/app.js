@@ -1,13 +1,14 @@
 // SeaCure, webapp: punto di partenza.
 // Passo 1: mappa di base e pannello con le schede. Passo 2: navi AIS finlandesi in tempo reale.
 // Passo 3: cavi e condotte sottomarine. Passo 4: storico delle navi dalle registrazioni.
-// Passo 5: passaggi di Sentinel-1, radar contro AIS.
+// Passo 5: passaggi di Sentinel-1, radar contro AIS. Passo 6: punteggio di rischio e classifica.
 
 import "./mappa.js";
-import { avviaLive } from "./live.js";
+import { avviaLive, apriNave, eLive, ridisegna } from "./live.js";
 import { caricaCavi } from "./cavi.js";
 import { caricaStorico } from "./storico.js";
 import { caricaPassaggi } from "./passaggi.js";
+import { caricaRischio, impostaAzioni } from "./rischio.js";
 
 // Schede del pannello laterale
 const pulsanti = document.querySelectorAll("[data-scheda]");
@@ -20,7 +21,13 @@ function mostraScheda(nome) {
   });
 }
 
+// La classifica del rischio apre le navi live sulla mappa
+impostaAzioni({ eLive, apri: apriNave });
+
 caricaCavi().catch((errore) => console.error("Cavi:", errore));
-caricaStorico().catch((errore) => console.error("Storico:", errore));
+caricaStorico()
+  .then(() => caricaRischio()) // il rischio usa lo storico per trovare l'ultimo luogo delle navi non live
+  .then(() => ridisegna())     // le navi live prendono il colore del loro livello di rischio
+  .catch((errore) => console.error("Storico e rischio:", errore));
 caricaPassaggi().catch((errore) => console.error("Passaggi:", errore));
 avviaLive(document.getElementById("stato"));

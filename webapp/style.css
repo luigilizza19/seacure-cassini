@@ -9,6 +9,7 @@
   --medio: #e67e22;
   --basso: #2e86c1;
   --nave: #1f4e79;
+  --rischio-basso: #b7950b;
   --altezza-testata: 56px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--testo);
@@ -59,6 +60,11 @@ header {
 .nave svg { display: block; overflow: visible; }
 .nave path, .nave circle { fill: var(--nave); stroke: #fff; stroke-width: 1; }
 .nave.sbiadita { opacity: 0.4; }
+/* Colore secondo il livello di rischio (notebook 04) */
+.nave.rischio-high path, .nave.rischio-high circle { fill: var(--alto); }
+.nave.rischio-medium path, .nave.rischio-medium circle { fill: var(--medio); }
+.nave.rischio-low path, .nave.rischio-low circle { fill: var(--rischio-basso); }
+.nave.rischio-high.sbiadita, .nave.rischio-medium.sbiadita { opacity: 0.7; }
 
 .legenda {
   background: var(--superficie);
@@ -106,10 +112,44 @@ header {
 .storico .nessuna { color: #1e8449; }
 .tenue { color: var(--testo-tenue); }
 
-.riepilogo { margin-top: 12px; font-size: 14px; }
+.riepilogo { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--bordo); font-size: 14px; }
 .riepilogo h3 { margin: 0 0 4px; font-size: 14px; }
 .riepilogo p { margin: 0 0 6px; }
 .riepilogo .conteggi { list-style: none; padding: 0; margin: 0; line-height: 1.8; }
+
+/* Punteggio di rischio */
+.punteggio {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 30px; height: 22px; padding: 0 4px; border-radius: 11px;
+  font-size: 12px; font-weight: 700; color: #fff; background: var(--testo-tenue);
+}
+.punteggio.high { background: var(--alto); }
+.punteggio.medium { background: var(--medio); }
+.punteggio.low { background: var(--rischio-basso); }
+.rischio { margin: 4px 0 8px; font-size: 13px; }
+.rischio .riga-rischio { display: flex; align-items: center; gap: 6px; }
+.rischio ul { margin: 4px 0 0; padding-left: 0; list-style: none; }
+.rischio li { margin: 2px 0; }
+.rischio .punti { display: inline-block; min-width: 28px; font-weight: 600; color: var(--testo-tenue); }
+
+.filtri { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.filtri button {
+  font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--bordo); background: var(--superficie); color: var(--testo);
+}
+.filtri button[aria-pressed="true"] { border-color: var(--accento); background: var(--accento); color: #fff; }
+.filtri .tenue { font-size: 12px; margin-left: auto; }
+.classifica { list-style: none; margin: 0; padding: 0; }
+.classifica li {
+  display: flex; gap: 10px; align-items: flex-start; padding: 7px 4px;
+  border-bottom: 1px solid var(--bordo); cursor: pointer; font-size: 13px;
+}
+.classifica li:hover, .classifica li:focus { background: var(--sfondo); outline: none; }
+.classifica li.vuoto { cursor: default; color: var(--testo-tenue); }
+.testo-classifica { min-width: 0; }
+.classifica .motivo { color: var(--testo); font-size: 12px; margin-top: 2px; }
+.classifica .live { color: #1e8449; font-size: 11px; font-weight: 600; margin-left: 4px; }
+.legenda .titoletto { font-weight: 600; margin-bottom: 1px; }
 
 /* Passaggi di Sentinel-1 */
 .passaggio { border: 1px solid var(--bordo); border-radius: 6px; padding: 8px 10px; margin: 10px 0; font-size: 13px; }
