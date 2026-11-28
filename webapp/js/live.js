@@ -100,6 +100,7 @@ function scheda(mmsi) {
       ${riga("Speed", v != null ? `${v.toFixed(1)} kn` : "not available")}
       ${riga("Course", c != null ? `${Math.round(c)}°` : null)}
       ${riga("Destination", ais.pulisci(info.destination) || null)}
+      ${riga("Position receiver", ais.ricevitore(info.posType))}
       ${riga("Last position", `${ora(p.timestampExternal)} (${min < 1 ? "just now" : `${min} min ago`})`)}
       ${riga("Seen this session", `${n.storia.length} position${n.storia.length === 1 ? "" : "s"}`)}
     </table>
@@ -163,6 +164,11 @@ function disegna() {
 // Ridisegna subito tutte le navi (per esempio quando arrivano i punteggi di rischio)
 export function ridisegna() {
   disegna();
+}
+
+// Dati statici della nave (anagrafica Digitraffic): nome, tipo, dimensioni, ricevitore dichiarato...
+export function infoNave(mmsi) {
+  return anagrafica.get(mmsi) ?? {};
 }
 
 // La nave è sulla mappa live in questo momento?

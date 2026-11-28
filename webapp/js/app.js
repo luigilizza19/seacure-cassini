@@ -10,6 +10,7 @@ import { caricaStorico } from "./storico.js";
 import { caricaPassaggi } from "./passaggi.js";
 import { caricaRischio, impostaAzioni } from "./rischio.js";
 import { apriBornholm, chiudiBornholm } from "./bornholm.js";
+import { avviaRicevitori } from "./ricevitori.js";
 
 // Schede del pannello laterale
 const pulsanti = document.querySelectorAll("[data-scheda]");
@@ -35,3 +36,4 @@ caricaStorico()
   .catch((errore) => console.error("Storico e rischio:", errore));
 caricaPassaggi().catch((errore) => console.error("Passaggi:", errore));
 avviaLive(document.getElementById("stato"));
+avviaRicevitori(); // livello "GNSS receiver", spento all'apertura

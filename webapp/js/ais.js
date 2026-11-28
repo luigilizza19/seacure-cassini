@@ -44,6 +44,31 @@ const STATI = {
 // Stato di navigazione dichiarato dall'equipaggio
 export const statoNav = (codice) => STATI[codice] ?? "Not defined";
 
+// Ricevitore di posizione dichiarato nei dati statici AIS (campo "type of EPFD", posType in Digitraffic).
+// È l'unico dato su Galileo che l'AIS porta: se la posizione sia autenticata (OSNMA) non viene trasmesso.
+const RICEVITORI = {
+  0: "not declared",
+  1: "GPS only",
+  2: "GLONASS only",
+  3: "GPS + GLONASS",
+  4: "Loran-C",
+  5: "Chayka",
+  6: "integrated navigation system",
+  7: "surveyed position",
+  8: "Galileo",
+  15: "internal GNSS (systems not stated)",
+};
+export const ricevitore = (posType) => RICEVITORI[posType] ?? "not declared";
+
+// Gruppo per la mappa: galileo, gps, gps-glonass, interno (sistemi non dichiarati), nd (non dichiarato)
+export function gruppoRicevitore(posType) {
+  if (posType === 8) return "galileo";
+  if (posType === 1) return "gps";
+  if (posType === 2 || posType === 3) return "gps-glonass";
+  if (posType === 6 || posType === 15) return "interno";
+  return "nd";
+}
+
 // Valori "non disponibile" dello standard: velocità 102,3 nodi, rotta 360°, prua 511°
 export const velocita = (sog) => (sog == null || sog >= 102.2 ? null : sog);
 export const rotta = (cog) => (cog == null || cog >= 360 ? null : cog);
