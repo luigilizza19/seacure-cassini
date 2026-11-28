@@ -7,7 +7,7 @@ Si procede un passo alla volta: alla fine di ogni passo la webapp si apre e most
 | # | Passo | Cosa si vede alla fine | Stato |
 | --- | --- | --- | --- |
 | 1 | Struttura del repository | pagina con la mappa vuota del Baltico | fatto |
-| 2 | Mappa live | navi AIS finlandesi in tempo reale, con nome, tipo e velocità | |
+| 2 | Mappa live | navi AIS finlandesi in tempo reale, con nome, tipo e velocità | fatto |
 | 3 | Cavi | rotte di cavi e condotte (Finlandia e Bornholm) da OpenStreetMap | |
 | 4 | Storico delle navi | per ogni nave: episodi di spoofing, buchi nell'AIS, rallentamenti sopra un cavo | |
 | 5 | Passaggi Sentinel-1 | registro dei passaggi: impronta, navi viste dal radar, abbinamento con l'AIS, navi buie | |

@@ -8,6 +8,7 @@
   --alto: #c0392b;
   --medio: #e67e22;
   --basso: #2e86c1;
+  --nave: #1f4e79;
   --altezza-testata: 56px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--testo);
@@ -48,6 +49,32 @@ header {
   color: var(--testo-tenue);
   white-space: nowrap;
 }
+.stato::before { content: "● "; color: var(--bordo); }
+.stato.attivo::before { color: #27ae60; }
+.stato.errore { color: var(--alto); }
+.stato.errore::before { color: var(--alto); }
+
+/* Navi sulla mappa: freccia se in moto, punto se ferma */
+.nave { background: none; border: 0; }
+.nave svg { display: block; overflow: visible; }
+.nave path, .nave circle { fill: var(--nave); stroke: #fff; stroke-width: 1; }
+.nave.sbiadita { opacity: 0.4; }
+
+.legenda {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.legenda .nave { display: inline-block; width: 14px; vertical-align: middle; }
+.legenda .nota { color: var(--testo-tenue); }
+
+.scheda-nave h3 { margin: 0 0 6px; font-size: 15px; }
+.scheda-nave table { border-collapse: collapse; font-size: 13px; }
+.scheda-nave th { text-align: left; font-weight: 500; color: var(--testo-tenue); padding: 1px 10px 1px 0; vertical-align: top; }
+.scheda-nave td { padding: 1px 0; }
 
 main {
   display: flex;
