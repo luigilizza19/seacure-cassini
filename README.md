@@ -14,15 +14,26 @@ La webapp mostra:
 
 ## Come si apre
 
-La webapp è una pagina HTML statica: non serve un server proprio. Le posizioni in tempo reale arrivano dal
-browser direttamente da Digitraffic (Finnish Transport Infrastructure Agency); i dati storici sono file JSON
-preparati dalla pipeline.
+**Non aprire `index.html` con un doppio clic:** così il browser blocca i file di dati e si vedono solo le navi
+live, senza cavi, passaggi radar, classifica del rischio ed esempio di Bornholm. Serve un piccolo server locale
+(basta Python):
 
-```bash
-python -m http.server 8792 --directory webapp
-```
+- **Windows:** doppio clic su `open_webapp.bat` nella cartella del repository. Si apre una finestra nera (il
+  server) e poi il browser su http://localhost:8792. Lasciare aperta la finestra nera finché si usa la webapp.
+- **Mac:** doppio clic su `open_webapp.command` (oppure `./open_webapp.command` dal terminale; su Linux lo
+  stesso da terminale).
+- **A mano**, dalla cartella del repository:
 
-Poi aprire http://localhost:8792 nel browser.
+  ```bash
+  python -m http.server 8792 --directory webapp
+  ```
+
+  poi aprire http://localhost:8792 nel browser.
+
+Se dopo un aggiornamento si vede la versione vecchia: Ctrl+F5 (Mac: Cmd+Shift+R).
+
+La webapp è una pagina HTML statica senza un server proprio: le posizioni in tempo reale arrivano dal browser
+direttamente da Digitraffic (Fintraffic); i dati storici sono file JSON preparati dai notebook.
 
 ## Struttura
 

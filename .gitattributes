@@ -1,0 +1,3 @@
+# Fine riga giuste per gli script di avvio su ogni sistema
+*.bat text eol=crlf
+*.command text eol=lf

@@ -204,6 +204,17 @@ main {
   height: calc(100% - var(--altezza-testata));
 }
 
+/* Avviso quando la pagina è aperta con un doppio clic sul file */
+.avviso-file {
+  padding: 10px 16px;
+  background: #fdedec;
+  border-bottom: 2px solid var(--alto);
+  color: #78281f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.avviso-file code { background: #fff; padding: 0 4px; border-radius: 3px; }
+
 #mappa { flex: 1; min-width: 0; }
 
 #pannello {

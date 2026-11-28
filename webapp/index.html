@@ -17,6 +17,19 @@
     <div id="stato" class="stato">Live AIS: not connected</div>
   </header>
 
+  <!-- Aperta con un doppio clic (file://) la pagina non può leggere i suoi file di dati: lo diciamo subito.
+       Script classico, non modulo: funziona anche dove il browser blocca i moduli aperti da file. -->
+  <div id="avviso-file" class="avviso-file" hidden>
+    <strong>SeaCure must be opened through a local server, not by double-clicking the file.</strong>
+    Otherwise the browser blocks the data files (cables, radar passes, risk ranking, Bornholm example).
+    On Windows double-click <code>open_webapp.bat</code> in the repository folder; on Mac <code>open_webapp.command</code>.
+    Or run <code>python -m http.server 8792 --directory webapp</code> in the repository folder and open
+    <a href="http://localhost:8792">http://localhost:8792</a>.
+  </div>
+  <script>
+    if (location.protocol === "file:") document.getElementById("avviso-file").hidden = false;
+  </script>
+
   <main>
     <div id="mappa" aria-label="Map of the Baltic Sea"></div>
 
