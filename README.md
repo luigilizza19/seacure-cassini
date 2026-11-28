@@ -48,6 +48,7 @@ Per rieseguirne uno senza aprirlo: `jupyter nbconvert --to notebook --execute --
 | --- | --- |
 | `01_cavi.ipynb` | cavi e condotte sottomarine del Baltico da OpenStreetMap → `webapp/dati/cavi.geojson` |
 | `02_storico_navi.ipynb` | dalle registrazioni AIS: episodi di spoofing, navi buie e rallentamenti sopra i cavi per ogni nave → `webapp/dati/storico_navi.json` |
+| `03_sentinel1.ipynb` | per ogni passaggio di Sentinel-1: ritaglio radar (openEO, serve il login a Copernicus Data Space), navi nel radar, abbinamento con l'AIS → `webapp/dati/passaggi.json` e immagini `webapp/dati/s1_*.jpg` |
 
 ## Fonti dei dati
 

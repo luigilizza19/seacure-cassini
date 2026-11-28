@@ -64,10 +64,26 @@ header {
   background: var(--superficie);
   border: 1px solid var(--bordo);
   border-radius: 4px;
-  padding: 6px 8px;
-  font-size: 12px;
-  line-height: 1.6;
+  padding: 4px 8px 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
 }
+.titolo-legenda {
+  display: block;
+  width: 100%;
+  padding: 0 0 2px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.titolo-legenda::after { content: " ▾"; color: var(--testo-tenue); }
+.legenda.chiusa .titolo-legenda::after { content: " ▸"; }
+.legenda.chiusa .corpo-legenda { display: none; }
 .legenda .nave { display: inline-block; width: 18px; text-align: center; vertical-align: middle; }
 .legenda svg { vertical-align: middle; }
 .voce-legenda + .voce-legenda { border-top: 1px solid var(--bordo); margin-top: 4px; padding-top: 4px; }
@@ -94,6 +110,21 @@ header {
 .riepilogo h3 { margin: 0 0 4px; font-size: 14px; }
 .riepilogo p { margin: 0 0 6px; }
 .riepilogo .conteggi { list-style: none; padding: 0; margin: 0; line-height: 1.8; }
+
+/* Passaggi di Sentinel-1 */
+.passaggio { border: 1px solid var(--bordo); border-radius: 6px; padding: 8px 10px; margin: 10px 0; font-size: 13px; }
+.passaggio.attivo { border-color: var(--accento); box-shadow: 0 0 0 1px var(--accento); }
+.passaggio .testa { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.passaggio .zona { color: var(--testo-tenue); margin: 2px 0 4px; }
+.passaggio p { margin: 4px 0; }
+.etichetta { font-size: 11px; padding: 1px 6px; border-radius: 10px; background: var(--sfondo); border: 1px solid var(--bordo); white-space: nowrap; }
+.etichetta.elaborato { background: #e8f6ef; border-color: #1e8449; color: #1e8449; }
+.etichetta.acquisito { background: #fef5e7; border-color: var(--medio); color: #a04000; }
+.esiti { list-style: none; padding: 0; margin: 4px 0; line-height: 1.7; }
+.pallino { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid; vertical-align: middle; margin-right: 4px; }
+.pallino.pieno { background: #2e86c1; border-color: #fff; box-shadow: 0 0 0 1px #2e86c1; width: 8px; height: 8px; }
+button.mostra { margin-top: 4px; font: inherit; font-size: 12px; padding: 4px 10px; border: 1px solid var(--accento); color: var(--accento); background: var(--superficie); border-radius: 4px; cursor: pointer; }
+button.mostra:hover { background: var(--accento); color: #fff; }
 
 .scheda-nave h3 { margin: 0 0 6px; font-size: 15px; }
 .scheda-nave > p { margin: 0 0 4px; font-size: 13px; }

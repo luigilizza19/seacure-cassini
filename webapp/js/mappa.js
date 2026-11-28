@@ -16,12 +16,24 @@ export const pannelloLivelli = L.control
   .layers(null, null, { position: "topright", collapsed: window.innerWidth < 800 })
   .addTo(mappa);
 
-// Legenda unica: ogni livello aggiunge la sua voce
+// Legenda unica, richiudibile con un clic sul titolo: ogni livello aggiunge la sua voce
 const legenda = L.control({ position: "bottomleft" });
-legenda.onAdd = () => L.DomUtil.create("div", "legenda");
+let corpoLegenda = null;
+legenda.onAdd = () => {
+  const box = L.DomUtil.create("div", "legenda");
+  if (window.innerWidth < 800) box.classList.add("chiusa");
+  const titolo = L.DomUtil.create("button", "titolo-legenda", box);
+  titolo.type = "button";
+  titolo.textContent = "Legend";
+  titolo.addEventListener("click", () => box.classList.toggle("chiusa"));
+  corpoLegenda = L.DomUtil.create("div", "corpo-legenda", box);
+  L.DomEvent.disableClickPropagation(box);
+  L.DomEvent.disableScrollPropagation(box);
+  return box;
+};
 legenda.addTo(mappa);
 
 export function voceLegenda(html) {
-  const voce = L.DomUtil.create("div", "voce-legenda", legenda.getContainer());
+  const voce = L.DomUtil.create("div", "voce-legenda", corpoLegenda);
   voce.innerHTML = html;
 }
