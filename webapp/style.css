@@ -65,6 +65,10 @@ header {
 .nave.rischio-medium path, .nave.rischio-medium circle { fill: var(--medio); }
 .nave.rischio-low path, .nave.rischio-low circle { fill: var(--rischio-basso); }
 .nave.rischio-high.sbiadita, .nave.rischio-medium.sbiadita { opacity: 0.7; }
+/* Navi nelle liste di sanzioni o della flotta ombra: contorno viola */
+.nave.sanzionata path, .nave.sanzionata circle { stroke: #8e44ad; stroke-width: 2; stroke-linejoin: round; }
+.nave.sanzionata.sbiadita { opacity: 0.75; }
+.etichetta-lista { font-size: 10.5px; color: #8e44ad; border: 1px solid #8e44ad; border-radius: 8px; padding: 0 5px; white-space: nowrap; }
 
 .legenda {
   background: var(--superficie);

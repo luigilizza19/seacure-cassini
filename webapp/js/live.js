@@ -5,7 +5,7 @@
 import { mappa, pannelloLivelli, voceLegenda } from "./mappa.js";
 import * as ais from "./ais.js";
 import { sezioneStorico } from "./storico.js";
-import { livelloDi, sezioneRischio } from "./rischio.js";
+import { listeDi, livelloDi, sezioneRischio } from "./rischio.js";
 
 const API = "https://meri.digitraffic.fi/api/ais/v1";
 const INTESTAZIONI = { "Digitraffic-User": "SeaCure-webapp" };
@@ -57,13 +57,14 @@ function aspetto(mmsi, pos) {
   const dir = ais.prua(pos.heading) ?? ais.rotta(pos.cog);
   const inMoto = v != null && v >= FERMA_NODI && dir != null;
   const sbiadita = minutiDa(pos.timestampExternal) > SBIADITA_MIN;
-  return { inMoto, dir: inMoto ? Math.round(dir) : 0, sbiadita, rischio: livelloDi(mmsi) };
+  return { inMoto, dir: inMoto ? Math.round(dir) : 0, sbiadita, rischio: livelloDi(mmsi), lista: listeDi(mmsi).length > 0 };
 }
 
-function icona({ inMoto, dir, sbiadita, rischio }) {
-  const classi = `nave ${inMoto ? "in-moto" : "ferma"}${sbiadita ? " sbiadita" : ""} rischio-${rischio}`;
-  // Le navi a rischio alto e medio sono più grandi, per vederle subito
-  const k = rischio === "high" ? 1.6 : rischio === "medium" ? 1.3 : 1;
+function icona({ inMoto, dir, sbiadita, rischio, lista }) {
+  // Contorno viola per le navi nelle liste di sanzioni o della flotta ombra
+  const classi = `nave ${inMoto ? "in-moto" : "ferma"}${sbiadita ? " sbiadita" : ""} rischio-${rischio}${lista ? " sanzionata" : ""}`;
+  // Le navi a rischio alto e medio sono più grandi, per vederle subito; quelle in lista un po' di più, per il contorno
+  const k = (rischio === "high" ? 1.6 : rischio === "medium" ? 1.3 : 1) * (lista ? 1.25 : 1);
   const [l, a] = inMoto ? [12 * k, 16 * k] : [8 * k, 8 * k];
   const html = inMoto
     ? `<svg viewBox="0 0 12 16" width="${l}" height="${a}" style="transform: rotate(${dir}deg)"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg>`
@@ -137,7 +138,7 @@ function disegna() {
     }
     mostrate++;
     const a = aspetto(mmsi, n.pos);
-    const chiave = `${a.inMoto}|${a.dir}|${a.sbiadita}|${a.rischio}`;
+    const chiave = `${a.inMoto}|${a.dir}|${a.sbiadita}|${a.rischio}|${a.lista}`;
     if (!n.marker) {
       // Le navi a rischio stanno sopra le altre
       const sopra = { high: 1000, medium: 500, low: 100 }[a.rischio] ?? 0;

@@ -17,6 +17,7 @@ const INDICATORI = {
   dark: "AIS off",
   fishing: "Fishing over cable (operational risk)",
   radar: "Sentinel-1",
+  lists: "Sanctions lists",
 };
 const STATI = { closed: "closed", open: "open", "partly closed": "partly closed" };
 
@@ -29,7 +30,8 @@ function eta(ore) {
 function rigaMotivo(m) {
   const segno = m.punti > 0 ? "+" : "";
   const calo = m.punti !== m.punti_pieni ? ` <span class="pieni">of ${m.punti_pieni > 0 ? "+" : ""}${m.punti_pieni}</span>` : "";
-  const stato = m.stato === "observation" ? eta(m.eta_ore) : `${STATI[m.stato] ?? m.stato}, ${eta(m.eta_ore)}`;
+  const stato = m.stato === "status" ? "context" : m.stato === "observation" ? eta(m.eta_ore)
+    : `${STATI[m.stato] ?? m.stato}, ${eta(m.eta_ore)}`;
   return `<li><span class="punti">${segno}${m.punti}</span>${calo} ${INDICATORI[m.indicatore] ?? m.indicatore}: ${m.testo}
     <span class="stato-evento ${m.stato.replace(" ", "-")}">${stato}</span></li>`;
 }
@@ -40,6 +42,11 @@ export function rischioDi(mmsi) {
 
 export function livelloDi(mmsi) {
   return rischioDi(mmsi)?.livello ?? "none";
+}
+
+// Liste di sanzioni / flotta ombra della nave (vuoto se non è in nessuna lista)
+export function listeDi(mmsi) {
+  return rischioDi(mmsi)?.liste ?? [];
 }
 
 export function impostaAzioni(nuove) {
@@ -82,7 +89,7 @@ function classifica() {
   if (!rischio || !el) return;
   const righe = Object.entries(rischio.navi)
     .filter(([, r]) => r.punteggio > 0)
-    .filter(([m]) => filtro === "tutte" || azioni.eLive(Number(m)))
+    .filter(([m, r]) => filtro === "tutte" || (filtro === "live" && azioni.eLive(Number(m))) || (filtro === "liste" && r.liste?.length))
     .sort(([, a], [, b]) => b.punteggio - a.punteggio);
   el.innerHTML = righe.length
     ? righe.map(([m, r]) => {
@@ -91,14 +98,14 @@ function classifica() {
       return `<li data-mmsi="${m}" tabindex="0">
           ${distintivo(r)}
           <div class="testo-classifica">
-            <div><strong>${r.nome || `MMSI ${m}`}</strong> ${live ? '<span class="live">● live</span>' : ""}</div>
+            <div><strong>${r.nome || `MMSI ${m}`}</strong> ${live ? '<span class="live">● live</span>' : ""}${r.liste?.length ? ` <span class="etichetta-lista">${r.liste.join(", ")}</span>` : ""}</div>
             <div class="tenue">${dettagli}</div>
             <div class="motivo">${INDICATORI[r.motivi[0].indicatore] ?? r.motivi[0].indicatore}: ${r.motivi[0].testo}${r.motivi.length > 1 ? ` (+${r.motivi.length - 1} more)` : ""}</div>
             ${r.punteggio_pieno != null && r.punteggio_pieno !== r.punteggio ? `<div class="tenue">Was ${r.punteggio_pieno}; older or closed events count less</div>` : ""}
           </div>
         </li>`;
     }).join("")
-    : `<li class="vuoto">No vessel with a risk signal is live right now.</li>`;
+    : `<li class="vuoto">${filtro === "liste" ? "No listed vessel." : "No vessel with a risk signal is live right now."}</li>`;
   el.querySelectorAll("li[data-mmsi]").forEach((li) => {
     const vai = () => {
       const m = Number(li.dataset.mmsi);
@@ -130,5 +137,7 @@ export async function caricaRischio() {
   classifica();
 
   voceLegenda(`<div class="titoletto">Live vessels by risk score</div>
-    ${["high", "medium", "low"].map((l) => `<div><span class="nave in-moto rischio-${l}"><svg viewBox="0 0 12 16" width="10" height="13"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg></span> ${NOMI_LIVELLO[l]} (${rischio.livelli[l]}+)</div>`).join("")}`);
+    ${["high", "medium", "low"].map((l) => `<div><span class="nave in-moto rischio-${l}"><svg viewBox="0 0 12 16" width="10" height="13"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg></span> ${NOMI_LIVELLO[l]} (${rischio.livelli[l]}+)</div>`).join("")}
+    <div><span class="nave in-moto sanzionata"><svg viewBox="0 0 12 16" width="10" height="13"><path d="M6 0 L12 16 L6 12 L0 16 Z"/></svg></span> Purple outline: sanctions or shadow-fleet lists</div>`);
+  mappa.attributionControl.addAttribution("Sanctions lists &copy; OpenSanctions (CC BY-NC 4.0)");
 }
