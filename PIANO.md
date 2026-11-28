@@ -15,6 +15,14 @@ Si procede un passo alla volta: alla fine di ogni passo la webapp si apre e most
 | 7 | Esempio Bornholm | notte vera del 15/11 rigiocata, con la "nave A" che rallenta sopra C-Lion 1 | |
 | 8 | Dati del weekend e consegna | passaggi di sabato sera e domenica mattina; README in inglese, repository pubblico | |
 
+## Pitch e consegna (domenica 29)
+
+- **Pitch:** in inglese, **3 minuti**, lo presenta Luigi.
+- **Slide:** al massimo 5–7.
+- **Video di dimostrazione** della webapp (facoltativo, da caricare su TAIKAI): registrazione dello schermo.
+- **Criteri dei giudici:** da sapere dai mentor, poi si tara il punteggio di rischio (passo 6) e il pitch.
+- Prima di rendere pubblico il repository: controllare che non ci siano file o cartelle di lavoro locali.
+
 ## Passaggi Sentinel-1 e registrazioni AIS
 
 | Passaggio | Registrazione AIS (GitHub Actions) | Immagine scaricabile verso |
