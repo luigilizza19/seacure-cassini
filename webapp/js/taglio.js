@@ -31,7 +31,7 @@ function naviLive() {
   });
 }
 
-function classifica(contenitore, tratto) {
+function classifica(contenitore, tratto, popup) {
   const p = tratto.properties;
   const nome = nomeCavo(p);
   // un cavo con nome è fatto di più tratti: si usano tutti; senza nome, il tratto cliccato
@@ -41,9 +41,12 @@ function classifica(contenitore, tratto) {
   const minuti = Math.round((oraGuasto - aperturaPagina) / 60_000);
   mostraSospetti(contenitore, risultati, {
     cavo: nome, oraGuasto,
-    apri: (mmsi) => { if (eLive(mmsi)) apriNave(mmsi); },
+    // nave sulla mappa live: si apre la sua scheda; altrimenti il segno nel punto più vicino al cavo
+    apri: (mmsi) => (eLive(mmsi) ? (apriNave(mmsi), true) : false),
     nota: `Live: tracks seen since this page was opened (${minuti} min ago) plus each vessel's last position. Click a vessel to find it.`,
   });
+  // Il popup è cresciuto: si ricalcola e la mappa si sposta perché si veda tutto
+  popup.update();
 }
 
 export function avviaTaglio() {
@@ -55,10 +58,14 @@ export function avviaTaglio() {
       <p class="piccolo tenue">${(STILI[p.tipo] ?? STILI.telecom).nome}${p.km ? ` · ${p.km} km` : ""}</p>
       <button type="button" class="mostra">Cable cut now? Who could have done it</button>
       <div class="risultato-taglio"></div>`;
+    const popup = L.popup({ maxWidth: 360, maxHeight: 380, className: "popup-taglio" }).setLatLng(latlng).setContent(box);
     box.querySelector("button").addEventListener("click", (e) => {
-      e.target.remove();
-      classifica(box.querySelector(".risultato-taglio"), tratto);
+      // Il pulsante si nasconde, non si toglie: se sparisse dal documento durante il clic, Leaflet non capirebbe
+      // più che il clic viene dal popup, lo tratterebbe come un clic sulla mappa e chiuderebbe il popup
+      L.DomEvent.stopPropagation(e);
+      e.currentTarget.hidden = true;
+      classifica(box.querySelector(".risultato-taglio"), tratto, popup);
     });
-    L.popup({ maxWidth: 360, className: "popup-taglio" }).setLatLng(latlng).setContent(box).openOn(mappa);
+    popup.openOn(mappa);
   });
 }

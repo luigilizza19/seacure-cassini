@@ -16,6 +16,7 @@ import { avviaRicevitori } from "./ricevitori.js";
 import { caricaInterferenze } from "./interferenze.js";
 import { apriEagle, chiudiEagle } from "./eagles.js";
 import { avviaTaglio } from "./taglio.js";
+import { togliSegno } from "./sospetti.js";
 
 // Schede del pannello laterale
 const pulsanti = document.querySelectorAll("[data-scheda]");
@@ -26,6 +27,7 @@ function mostraScheda(nome) {
   document.querySelectorAll(".scheda").forEach((s) => {
     s.hidden = s.id !== `scheda-${nome}`;
   });
+  togliSegno(); // il segno di "Who could have cut..." appartiene alla scheda che si lascia
   // L'esempio di Bornholm porta la mappa sullo stretto; uscendo dalla scheda il replay si ferma
   if (nome === "bornholm") apriBornholm().catch((errore) => console.error("Bornholm:", errore));
   else chiudiBornholm();

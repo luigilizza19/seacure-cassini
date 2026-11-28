@@ -24,6 +24,8 @@ export const REGOLE = {
   peso_storico: 0.5,     // metà del punteggio di rischio (0-100)
 };
 
+import { mappa } from "./mappa.js";
+
 const KM_LAT = 110.57;
 
 // Proiezione locale in km intorno al cavo (basta per distanze di pochi km)
@@ -111,7 +113,8 @@ export function classificaSospetti({ linee, oraGuasto, navi, regole = REGOLE }) 
       const ms = pt[i][0] + f * (pt[j][0] - pt[i][0]);
       if (ms < da || ms > a) continue;
       if (!vicino || d < vicino.d || (d === 0 && vicino.d === 0 && Math.abs(ms - oraGuasto) < Math.abs(vicino.ms - oraGuasto))) {
-        vicino = { d, ms, i, j, dtMin: (pt[j][0] - pt[i][0]) / 60_000 };
+        vicino = { d, ms, i, j, dtMin: (pt[j][0] - pt[i][0]) / 60_000,
+          punto: [pt[i][1] + f * (pt[j][1] - pt[i][1]), pt[i][2] + f * (pt[j][2] - pt[i][2])] };
       }
     }
     if (!vicino || vicino.d > r.raggio_km) continue;
@@ -161,7 +164,7 @@ export function classificaSospetti({ linee, oraGuasto, navi, regole = REGOLE }) 
       motivi.push({ punti: Math.round(nave.rischio.punteggio * r.peso_storico), testo: `${nave.rischio.testo ?? `Risk score ${nave.rischio.punteggio}/100`} (half counts here)` });
     }
 
-    risultati.push({ nave, d_km: vicino.d, ms: vicino.ms, motivi, punti: motivi.reduce((s, m) => s + m.punti, 0) });
+    risultati.push({ nave, d_km: vicino.d, ms: vicino.ms, punto: vicino.punto, motivi, punti: motivi.reduce((s, m) => s + m.punti, 0) });
   }
 
   const totale = risultati.reduce((s, x) => s + x.punti, 0);
@@ -169,10 +172,27 @@ export function classificaSospetti({ linee, oraGuasto, navi, regole = REGOLE }) 
   return risultati.sort((p, q) => q.punti - p.punti || p.d_km - q.d_km);
 }
 
-// Elenco HTML dei risultati; "apri(mmsi)" si chiama cliccando una nave (se la nave si può aprire)
+// Segno sulla mappa del punto in cui la nave scelta è passata più vicina al cavo
+const segno = L.layerGroup();
+
+export function segnaSospetto(x, cavo) {
+  segno.clearLayers().addTo(mappa);
+  L.circleMarker(x.punto, { pane: "rilevamenti", radius: 14, color: "#c0392b", weight: 3, fill: false, className: "pulsa" })
+    .bindTooltip(`<strong>${x.nave.nome || `MMSI ${x.nave.mmsi}`}</strong><br>${x.d_km === 0 ? "Crossed" : `${Math.round(x.d_km * 1000)} m from`} ${cavo} at ${ora(x.ms)}`, { permanent: true, direction: "top", offset: [0, -12] })
+    .addTo(segno);
+  document.querySelector(".legenda")?.classList.add("chiusa"); // la legenda aperta coprirebbe il centro della mappa
+  mappa.setView(x.punto, Math.max(mappa.getZoom(), 10));
+}
+
+export function togliSegno() {
+  segno.clearLayers();
+}
+
+// Elenco HTML dei risultati. Cliccando una nave la mappa va nel punto in cui è passata più vicina al cavo;
+// "apri(mmsi)", se c'è, può invece aprire la nave (sulla mappa live): se restituisce false si usa il segno
 export function mostraSospetti(contenitore, risultati, { cavo, oraGuasto, apri = null, massimo = 8, nota = "" }) {
   const righe = risultati.slice(0, massimo).map((x, k) => `
-    <li class="${apri ? "apribile" : ""}" data-mmsi="${x.nave.mmsi ?? ""}" tabindex="${apri ? 0 : -1}">
+    <li class="apribile" data-k="${k}" tabindex="0" title="Show where it passed closest to the cable">
       <div class="testa-sospetto"><span class="quota">${Math.round(x.quota * 100)}%</span>
         <strong>${k + 1}. ${x.nave.nome || `MMSI ${x.nave.mmsi}`}</strong>
         <span class="tenue">${[x.nave.tipo, x.nave.lunghezza ? `${x.nave.lunghezza} m` : null].filter(Boolean).join(" · ")}</span></div>
@@ -187,11 +207,15 @@ export function mostraSospetti(contenitore, risultati, { cavo, oraGuasto, apri =
       ${risultati.length > massimo ? `<p class="tenue piccolo">…and ${risultati.length - massimo} more with fewer points.</p>` : ""}
       ${nota ? `<p class="tenue piccolo">${nota}</p>` : ""}
     </div>`;
-  if (apri) {
-    contenitore.querySelectorAll(".elenco-sospetti > li").forEach((li) => {
-      const vai = () => apri(Number(li.dataset.mmsi));
-      li.addEventListener("click", vai);
-      li.addEventListener("keydown", (e) => { if (e.key === "Enter") vai(); });
-    });
-  }
+  contenitore.querySelectorAll(".elenco-sospetti > li").forEach((li) => {
+    const x = risultati[Number(li.dataset.k)];
+    const vai = () => {
+      if (!(apri && apri(x.nave.mmsi) !== false)) segnaSospetto(x, cavo);
+    };
+    li.addEventListener("click", vai);
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter") vai(); });
+  });
+  // Nel pannello il risultato può finire sotto il bordo visibile: lo si porta in vista. Non dentro la mappa (popup):
+  // lì scorrere il contenitore di Leaflet sposterebbe la mappa, ci pensa popup.update()
+  if (!contenitore.closest(".leaflet-container")) contenitore.scrollIntoView({ behavior: "smooth", block: "start" });
 }
