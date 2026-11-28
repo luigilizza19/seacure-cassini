@@ -29,15 +29,23 @@ Poi aprire http://localhost:8792 nel browser.
 | Cartella | Contenuto |
 | --- | --- |
 | `webapp/` | la pagina (HTML, CSS, JavaScript con Leaflet) e in `webapp/dati/` i file JSON che carica |
-| `pipeline/` | script Python che leggono i dati grezzi e preparano i JSON per la webapp |
+| `pipeline/` | notebook Python che leggono i dati grezzi e preparano i file per la webapp |
 | `dati/` | dati grezzi: AIS registrato, cavi, ritagli Sentinel-1 (vedi `dati/LEGGIMI.md`) |
 
-Per la pipeline: `pip install -r pipeline/requirements.txt` (Python 3.13). Gli script si lanciano dalla
-cartella principale del repository:
+La pipeline è fatta di **notebook Jupyter** in `pipeline/`, numerati nell'ordine in cui vanno eseguiti. Ogni
+notebook spiega passo per passo cosa fa ed è salvato con i risultati, quindi si può leggere anche su GitHub
+senza eseguirlo.
 
-| Script | Cosa prepara |
+```bash
+pip install -r pipeline/requirements.txt
+jupyter lab pipeline
+```
+
+Per rieseguirne uno senza aprirlo: `jupyter nbconvert --to notebook --execute --inplace pipeline/01_cavi.ipynb`.
+
+| Notebook | Cosa prepara |
 | --- | --- |
-| `pipeline/cavi.py` | cavi e condotte sottomarine del Baltico da OpenStreetMap → `webapp/dati/cavi.geojson` |
+| `01_cavi.ipynb` | cavi e condotte sottomarine del Baltico da OpenStreetMap → `webapp/dati/cavi.geojson` |
 
 ## Fonti dei dati
 
