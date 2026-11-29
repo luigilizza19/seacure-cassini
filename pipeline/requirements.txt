@@ -10,6 +10,7 @@ pystac-client==0.9.1
 rasterio==1.5.2
 requests==2.34.2
 scipy==1.18.1
+sgp4==2.27
 shapely==2.2.0
 
 # Notebook

@@ -27,7 +27,8 @@ Four views, chosen at the top. The side panel opens and closes with one click, t
   runs in the browser on the live ships. An alert card leads to the latest dark vessel found by the radar. Optional layers: **GNSS interference** (areas of likely jamming and spoofing,
   estimated from how each ship's AIS messages change over time, window by window and live) and the **GNSS receiver**
   each ship declares (only a Galileo receiver can check Galileo OSNMA authentication).
-- **Satellite passes:** the record of the Sentinel-1 passes, each radar image compared with the AIS. A **dark vessel** (seen by the radar, no AIS)
+- **Satellite passes:** the record of the Sentinel-1 passes, each radar image compared with the AIS, and the passes of
+  91 other radar satellites over the same areas (ICEYE, Capella, Umbra, RADARSAT, COSMO-SkyMed...), with a provider filter. A **dark vessel** (seen by the radar, no AIS)
   is shown with a close-up at full radar resolution, the distance to the nearest AIS ship at the image time and to
   the nearest cable.
 - **Cables:** for cable operators. Pick a cable: it is highlighted, with the live ships near it now; if it fails,
@@ -101,6 +102,7 @@ To re-run one without opening it: `jupyter nbconvert --to notebook --execute --i
 | `06_gnss_interference.ipynb` | areas of likely GNSS jamming or spoofing, estimated by following each ship's AIS messages over time (GNSS lost while sailing, false positions, frozen positions), per recording window and overall → `webapp/data/gnss_interference.json` |
 | `07_eagle_s.ipynb` | Eagle S case (25/12/2024): the day's real AIS track with SeaCure's rules; crossings with cables (Estlink 2 in the 09:56–10:51 gap, failure at 10:26 UTC), slowdown and alarm at 10:51 → `webapp/data/eagle_s.json` |
 | `08_recorded_tracks.ipynb` | recorded tracks (one position every 2 minutes, encoded polylines) for "Who could have cut it?" at a chosen time → `webapp/data/tracks.json`; the 1 km coastal band ignored by the live alarms → `webapp/data/coast_band.geojson` |
+| `09_sar_passes.ipynb` | passes of every radar (SAR) satellite over our areas, computed with SGP4 from public orbital elements (CelesTrak) and checked against the real Sentinel-1 acquisitions (within 6 seconds) → `webapp/data/sar_passes.json` |
 
 ## EU space data
 

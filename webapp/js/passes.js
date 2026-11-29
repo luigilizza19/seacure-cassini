@@ -1,7 +1,9 @@
 // Sentinel-1 passes (prepared by pipeline/03_sentinel1.ipynb). The view opens on the featured pass: the latest with a
 // dark vessel (seen by the radar without AIS), or else the latest processed. Below it, the record of every pass we
 // processed: each one can be shown on the map with its radar image. For each dark vessel: the nearest AIS ship at the
-// image time, the nearest cable and a close-up at the radar's full resolution.
+// image time, the nearest cable and a close-up at the radar's full resolution. The timeline also lists the passes of
+// every other radar satellite over the same areas (pipeline/09_sar_passes.ipynb, computed from their orbits): their
+// images are commercial or governmental, so they are shown as unavailable; a filter picks the provider and the area.
 
 import { map, layersControl, legendItem, LAYERS } from "./map.js";
 import * as ais from "./ais.js";
@@ -9,6 +11,9 @@ import * as ais from "./ais.js";
 export let passes = [];
 let featured = null;
 let shown = null;
+let sar = null;          // sar_passes.json: passes of all the radar satellites, computed from their orbits
+const filter = { provider: "all", area: "all", count: 20 };
+const COPERNICUS = "Copernicus (EU)";
 
 // The radar image sits above the basemap but below cables and ships; the detections above the recorded events
 map.createPane("radar").style.zIndex = 350;
@@ -100,6 +105,16 @@ function draw(p) {
   }
 }
 
+// Other radars that had the area in range right after the image: with images on demand, how soon a second look
+function nextRadars(p) {
+  if (!sar) return "";
+  const t = Date.parse(p.time);
+  const next = sar.passes.filter((x) => x.area === p.area && !x.processed && Date.parse(x.time) > t).slice(0, 4);
+  if (!next.length) return "";
+  return `<tr><th>Next radars in range</th><td>${next.map((x) => `${x.satellite} +${Math.round((Date.parse(x.time) - t) / 60_000)} min`).join(", ")}
+    <div class="note-inline">Commercial images on demand could have looked again within minutes.</div></td></tr>`;
+}
+
 function darkBox(p, r) {
   return `<div class="dark-box">
       <h3>Dark vessel: seen by the radar, no AIS</h3>
@@ -109,6 +124,7 @@ function darkBox(p, r) {
         <tr><th>Radar echo</th><td>${r.px} pixels of 10 m, peak ${r.peak_db} dB</td></tr>
         ${r.nearest_ais_km != null ? `<tr><th>Nearest AIS vessel</th><td>${r.nearest_ais_name || `MMSI ${r.nearest_ais_mmsi}`}, ${r.nearest_ais_km} km away at the image time</td></tr>` : ""}
         ${r.nearest_cable ? `<tr><th>Nearest cable</th><td>${r.nearest_cable}, ${r.nearest_cable_km} km</td></tr>` : ""}
+        ${nextRadars(p)}
       </table>
       <div class="buttons">
         <button class="show" data-act="zoom" data-lat="${r.lat}" data-lon="${r.lon}">Zoom to the dark vessel</button>
@@ -136,10 +152,52 @@ function card(p) {
   return `<div class="pass${on ? " active" : ""}" data-id="${p.id}">
       <div class="head"><strong>${day(p.time)}, ${utc(p.time).slice(0, 5)} UTC</strong>${dark.length
         ? `<span class="label dark">${dark.length} dark vessel${dark.length === 1 ? "" : "s"}</span>` : `<span class="label processed">No dark vessel</span>`}</div>
-      <div class="area">${p.area} · Sentinel-${p.satellite.split("-")[1].toUpperCase()}, ${p.direction} orbit ${p.orbit}</div>
+      <div class="sat-line"><span class="provider-tag">Copernicus</span> Sentinel-${p.satellite.split("-")[1].toUpperCase()} · open data, processed by SeaCure</div>
+      <div class="area">${p.area} · ${p.direction} orbit ${p.orbit}</div>
       ${dark.map((r) => darkBox(p, r)).join("")}
       ${outcomes(p)}
       ${on ? "" : `<button class="show" data-act="show" data-id="${p.id}">Show on map</button>`}
+    </div>`;
+}
+
+const ACCESS = {
+  open: ["Open data", "Not processed by SeaCure: the image may be in the open archive."],
+  commercial: ["Commercial", "Imagery only if the satellite was tasked; it needs a licence from the provider."],
+  government: ["Government", "Imagery reserved to the operating agency or through an agreement."],
+};
+const shortProvider = (name) => name.split(/ [·(]/)[0];
+
+// A pass computed from the orbit: when the satellite had the area in range, not an image we have
+function sarCard(x) {
+  const [label, why] = ACCESS[x.access] ?? ACCESS.commercial;
+  const coming = Date.parse(x.time) > Date.now(); // the orbits run a few hours ahead: these passes are predictions
+  return `<div class="pass computed${coming ? " upcoming" : ""}">
+      <div class="head"><strong>${day(x.time)}, ${utc(x.time).slice(0, 5)} UTC</strong><span>${coming ? '<span class="label upcoming">Upcoming</span> ' : ""}<span class="label ${x.access}">${label}</span></span></div>
+      <div class="sat-line"><span class="provider-tag">${shortProvider(x.provider)}</span> ${x.satellite}</div>
+      <div class="area">${x.area}</div>
+      <div class="muted small">${x.direction} pass · looking ${x.side} · incidence ${x.incidence}° · in range ${x.minutes} min</div>
+      <div class="muted small">${coming ? "Predicted from the orbit: the area will be in range. " : ""}${why}</div>
+      <button class="show" disabled>Unavailable</button>
+    </div>`;
+}
+
+function filters() {
+  const items = sar?.passes ?? [];
+  const providers = [...new Set(items.map((x) => x.provider))];
+  const count = (name) => items.filter((x) => x.provider === name && (x.provider !== COPERNICUS || !x.processed)).length
+    + (name === COPERNICUS ? processed().length : 0);
+  const total = items.filter((x) => !x.processed).length + processed().length;
+  providers.sort((a, b) => (a === COPERNICUS ? -1 : b === COPERNICUS ? 1 : count(b) - count(a)));
+  const areas = [...new Set([...processed().map((p) => p.area), ...items.map((x) => x.area)])];
+  return `<div class="pass-filters">
+      <label>Provider <select id="f-provider">
+        <option value="all">All providers (${total})</option>
+        ${providers.map((n) => `<option value="${n}" ${filter.provider === n ? "selected" : ""}>${n} (${count(n)})</option>`).join("")}
+      </select></label>
+      <label>Area <select id="f-area">
+        <option value="all">Both areas</option>
+        ${areas.map((a) => `<option value="${a}" ${filter.area === a ? "selected" : ""}>${a}</option>`).join("")}
+      </select></label>
     </div>`;
 }
 
@@ -149,17 +207,33 @@ function list() {
   const coming = passes.filter((p) => p.status !== "processed");
   const ships = record.reduce((n, p) => n + p.ais.length, 0);
   const dark = record.reduce((n, p) => n + darkOf(p).length, 0);
+  const wantProvider = (name) => filter.provider === "all" || filter.provider === name;
+  const wantArea = (area) => filter.area === "all" || filter.area === area;
+  // The timeline, newest first: our processed Sentinel-1 images and the passes computed for every other radar
+  const timeline = [
+    ...record.filter((p) => p !== featured && wantProvider(COPERNICUS) && wantArea(p.area)).map((p) => ({ time: p.time, html: () => card(p) })),
+    ...(sar?.passes ?? []).filter((x) => !x.processed && wantProvider(x.provider) && wantArea(x.area)).map((x) => ({ time: x.time, html: () => sarCard(x) })),
+  ].sort((a, b) => b.time.localeCompare(a.time));
+  const showFeatured = featured && wantProvider(COPERNICUS) && wantArea(featured.area);
   el.innerHTML = `
-    <p class="record-summary"><strong>Record:</strong> ${record.length} pass${record.length === 1 ? "" : "es"} processed this weekend,
-      ${ships} AIS vessels checked by the radar, ${dark} dark vessel${dark === 1 ? "" : "s"} found.</p>
-    ${featured ? card(featured) : `<p class="empty">No processed pass yet.</p>`}
-    ${record.filter((p) => p !== featured).map(card).join("")}
+    <p class="record-summary"><strong>Record:</strong> ${record.length} Sentinel-1 image${record.length === 1 ? "" : "s"} processed this weekend,
+      ${ships} AIS vessels checked by the radar, ${dark} dark vessel${dark === 1 ? "" : "s"} found.${sar ? ` Over the same areas,
+      <strong>${sar.passes.length} passes</strong> of ${sar.satellites} radar satellites, computed from their orbits.` : ""}</p>
+    ${sar ? filters() : ""}
+    ${showFeatured ? card(featured) : ""}
+    ${timeline.length ? `<div class="timeline-title">${timeline.length} pass${timeline.length === 1 ? "" : "es"}, newest first</div>` : ""}
+    ${timeline.slice(0, filter.count).map((x) => x.html()).join("")}
+    ${timeline.length > filter.count ? `<button type="button" class="show more" id="f-more">Show ${Math.min(20, timeline.length - filter.count)} more of ${timeline.length - filter.count}</button>` : ""}
+    ${!showFeatured && !timeline.length ? `<p class="empty">No pass for this filter.</p>` : ""}
     ${coming.length ? `<div class="monitored"><strong>Next:</strong> ${coming.map((p) => `${day(p.time ?? p.expected)} ${utc(p.time ?? p.expected).slice(0, 5)} UTC (${p.area})`).join("; ")}.</div>` : ""}`;
   el.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener("click", () => {
     if (!map.hasLayer(layer)) layer.addTo(map);
     if (b.dataset.act === "zoom") map.flyTo([Number(b.dataset.lat), Number(b.dataset.lon)], 14, { duration: 1.2 });
     else showPass(b.dataset.id, true);
   }));
+  el.querySelector("#f-provider")?.addEventListener("change", (e) => { filter.provider = e.target.value; filter.count = 20; list(); });
+  el.querySelector("#f-area")?.addEventListener("change", (e) => { filter.area = e.target.value; filter.count = 20; list(); });
+  el.querySelector("#f-more")?.addEventListener("click", () => { filter.count += 20; list(); });
 }
 
 // Shows a pass on the map (radar image and detections) and, with fit, moves the map to it
@@ -207,4 +281,11 @@ export async function loadPasses() {
     .join("") + `<div><svg width="18" height="14"><circle cx="9" cy="7" r="3" fill="#2e86c1" stroke="#fff"/></svg> AIS position at image time</div>`);
   list();
   document.dispatchEvent(new CustomEvent("passes-loaded"));
+  // The passes of the other radar satellites: optional, the view works without them
+  try {
+    const s = await fetch("data/sar_passes.json");
+    if (s.ok) { sar = await s.json(); list(); }
+  } catch (error) {
+    console.error("SAR passes:", error);
+  }
 }

@@ -407,3 +407,21 @@ button.show.primary { background: var(--accent); color: #fff; }
 .watch-log .clock { color: var(--text-muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
 .watch-tag { font-size: 10.5px; color: #9a7d0a; border: 1px solid #f4d03f; border-radius: 8px; padding: 0 5px; margin-left: 4px; font-weight: 400; }
 #watch-box > button { margin: 6px 6px 2px 0; }
+
+/* Satellite passes: provider and area filters, passes computed from the orbits */
+.pass-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 6px 0 10px; padding: 8px 10px; background: var(--background); border-radius: 8px; font-size: 13px; }
+.pass-filters label { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.pass-filters select { font: inherit; font-size: 12.5px; font-weight: 400; padding: 3px 4px; max-width: 230px; }
+.timeline-title { margin: 14px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+.pass .sat-line { margin: 3px 0 1px; }
+.provider-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 4px; background: #eaf2f8; color: #1f4e79; margin-right: 4px; }
+.pass.computed { background: #fbfcfd; }
+.pass.computed .small { margin: 2px 0 0; }
+.pass.computed button[disabled] { cursor: not-allowed; border-color: var(--border); color: var(--text-muted); background: var(--background); }
+.label.upcoming { background: #fef9e7; border-color: #d4ac0d; color: #9a7d0a; }
+.pass.computed.upcoming { border-style: dashed; }
+.label.commercial { background: #f5eef8; border-color: #8e44ad; color: #6c3483; }
+.label.government { background: #eef2f7; border-color: #566573; color: #424949; }
+.label.open { background: #e8f6ef; border-color: #1e8449; color: #1e8449; }
+button.show.more { width: 100%; margin: 6px 0; }
+.note-inline { font-size: 11.5px; font-style: italic; color: var(--text-muted); margin-top: 2px; }
