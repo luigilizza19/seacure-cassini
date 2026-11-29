@@ -23,6 +23,7 @@
     </nav>
     <div class="header-right">
       <div id="status" class="status">Live AIS: not connected</div>
+      <button id="copy-link" class="copy-link" type="button" title="Copy a link that opens exactly this view">Copy link</button>
     </div>
   </header>
 
@@ -47,6 +48,7 @@
     <aside id="panel">
       <section id="view-overview" class="view" role="tabpanel">
         <div id="overview-alert"></div>
+        <div id="overview-alarms" class="alarms"></div>
         <h2>Risk ranking</h2>
         <p class="intro">Score 0–100 from recorded behaviour: slowdowns over cables, spoofing, AIS switched off, and the Sentinel-1 radar check. Click a vessel to find it on the map.</p>
         <div class="filters" role="group" aria-label="Filter the ranking">

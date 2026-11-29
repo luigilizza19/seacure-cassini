@@ -152,4 +152,5 @@ export async function loadHistory() {
     <div><span class="symbol">${SYMBOLS.slowdown}</span> Slowdown over a cable</div>
     <div><span class="symbol">${SYMBOLS.fishing}</span> Fishing over a cable</div>`);
   summary(count);
+  document.dispatchEvent(new CustomEvent("history-loaded"));
 }

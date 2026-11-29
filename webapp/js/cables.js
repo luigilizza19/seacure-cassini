@@ -1,6 +1,7 @@
 // Subsea power cables, data cables and pipelines (OpenStreetMap), prepared by pipeline/01_cables.ipynb.
 
 import { map, layersControl, legendItem, LAYERS } from "./map.js";
+import { distanceToCable } from "./suspects.js";
 
 export const STYLES = {
   power: { colour: "#e67e22", name: "Power cable" },
@@ -45,6 +46,28 @@ export const cableName = (p) => p.name || `Unnamed ${(STYLES[p.type] ?? STYLES.t
 export function cableLines(nameOrSegment) {
   if (typeof nameOrSegment !== "string") return linesOf(nameOrSegment);
   return (data?.features ?? []).filter((f) => f.properties.name === nameOrSegment).flatMap(linesOf);
+}
+
+// Nearest cable to a point within maxKm: { name, km } or null. Each segment's box (widened by maxKm) skips the far ones
+let boxes = null;
+export function nearestCable(lat, lon, maxKm) {
+  if (!data) return null;
+  if (!boxes) {
+    boxes = data.features.map((f) => {
+      const pts = linesOf(f).flat();
+      return { f, lines: linesOf(f), s: Math.min(...pts.map((p) => p[0])), n: Math.max(...pts.map((p) => p[0])),
+        w: Math.min(...pts.map((p) => p[1])), e: Math.max(...pts.map((p) => p[1])) };
+    });
+  }
+  const dLat = maxKm / 111;
+  const dLon = maxKm / (111 * Math.cos((lat * Math.PI) / 180));
+  let best = null;
+  for (const b of boxes) {
+    if (lat < b.s - dLat || lat > b.n + dLat || lon < b.w - dLon || lon > b.e + dLon) continue;
+    const km = distanceToCable(b.lines, lat, lon);
+    if (km <= maxKm && (!best || km < best.km)) best = { name: cableName(b.f.properties), km };
+  }
+  return best;
 }
 
 // Named cables, one entry each: name, type, operator, total km, segments

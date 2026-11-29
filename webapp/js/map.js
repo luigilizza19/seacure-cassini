@@ -24,6 +24,7 @@ export const LAYERS = {
   passes: "Sentinel-1 radar passes",
   interference: "GNSS interference (estimated)",
   receivers: "GNSS receiver declared in AIS",
+  alarms: "Live alarms",
 };
 
 // Registry of layers by name. Each view says which layers it shows (showOnly); a layer that registers later,

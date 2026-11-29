@@ -23,16 +23,18 @@ Four views, chosen at the top. The side panel opens and closes with one click, t
   pipelines (OpenStreetMap). Every ship is coloured by its **risk score**, from 0 to 100 with its reasons: slowdowns
   over cables (the signature of a dragging anchor), spoofing (impossible positions), AIS switched off (dark ship),
   fishing over cables, the Sentinel-1 radar check and the sanctions lists (as context, not as an alarm; ships on
-  sanctions or shadow-fleet lists have a purple outline). Points fade over time. An alert card leads to the latest
-  dark vessel found by the radar. Optional layers: **GNSS interference** (areas of likely jamming and spoofing,
+  sanctions or shadow-fleet lists have a purple outline). Points fade over time. **Live alarms**: the slowdown rule
+  runs in the browser on the live ships. An alert card leads to the latest dark vessel found by the radar. Optional layers: **GNSS interference** (areas of likely jamming and spoofing,
   estimated from how each ship's AIS messages change over time, window by window and live) and the **GNSS receiver**
   each ship declares (only a Galileo receiver can check Galileo OSNMA authentication).
-- **Satellite passes:** the Sentinel-1 radar image compared with the AIS. A **dark vessel** (seen by the radar, no AIS)
+- **Satellite passes:** the record of the Sentinel-1 passes, each radar image compared with the AIS. A **dark vessel** (seen by the radar, no AIS)
   is shown with a close-up at full radar resolution, the distance to the nearest AIS ship at the image time and to
   the nearest cable.
 - **Cables:** for cable operators. Pick a cable: it is highlighted, with the live ships near it now; if it fails,
-  **"Who could have cut it?"** ranks the ships that passed near it before the failure, with the evidence for each
-  (proximity, timing, slowdown, stop, gaps in the track, risk history). Click a ship to isolate it with its track.
+  **"Who could have cut it?"** ranks the ships that passed near it before the failure, now or at a chosen moment of
+  our recordings, with the evidence for each (proximity, timing, slowdown, stop, gaps in the track, risk history).
+  Click a ship to isolate it with its track and download its **evidence file**. **Watch** a cable to log every ship
+  entering and leaving its 3 km band.
 - **Case studies:** the **Bornholm** replay (a real night of 15 Nov 2026, Danish AIS, with a simulated anchor drag over
   C-Lion 1) and the **Eagle S** case (the real AIS track of 25 Dec 2024 replayed with SeaCure's rules).
 
@@ -98,6 +100,7 @@ To re-run one without opening it: `jupyter nbconvert --to notebook --execute --i
 | `05_bornholm.ipynb` | Bornholm example: the night of 15/11 with Danish AIS, simulated slowdown of "Vessel A" over C-Lion 1, radar check at 05:15 → `webapp/data/bornholm.json` |
 | `06_gnss_interference.ipynb` | areas of likely GNSS jamming or spoofing, estimated by following each ship's AIS messages over time (GNSS lost while sailing, false positions, frozen positions), per recording window and overall → `webapp/data/gnss_interference.json` |
 | `07_eagle_s.ipynb` | Eagle S case (25/12/2024): the day's real AIS track with SeaCure's rules; crossings with cables (Estlink 2 in the 09:56–10:51 gap, failure at 10:26 UTC), slowdown and alarm at 10:51 → `webapp/data/eagle_s.json` |
+| `08_recorded_tracks.ipynb` | recorded tracks (one position every 2 minutes, encoded polylines) for "Who could have cut it?" at a chosen time → `webapp/data/tracks.json`; the 1 km coastal band ignored by the live alarms → `webapp/data/coast_band.geojson` |
 
 ## EU space data
 

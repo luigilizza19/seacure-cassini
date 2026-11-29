@@ -361,3 +361,49 @@ body.panel-closed .panel-toggle { right: 0; width: auto; padding: 0 10px; font-s
 }
 .case-switch button span { display: block; font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
 .case-switch button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: #f2f8fb; }
+
+/* Record of the Sentinel-1 passes */
+.record-summary { font-size: 13px; color: var(--text-muted); margin: 0 0 8px; line-height: 1.45; }
+.record-summary strong { color: var(--text); }
+.label.dark { background: #fdedec; border-color: var(--high); color: var(--high); font-weight: 600; }
+
+/* Header: link to the current view, badge of the watched cables */
+.copy-link { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+.copy-link:hover { color: var(--accent); border-color: var(--accent); }
+.views button[data-badge]:not([data-badge=""])::after {
+  content: attr(data-badge); display: inline-block; margin-left: 6px; min-width: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--medium); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+
+/* Overview: live alarms */
+.alarms { margin-bottom: 14px; }
+.alarms h2 { margin-bottom: 4px; }
+.alarm-list { list-style: none; margin: 0 0 6px; padding: 0; }
+.alarm-list li { display: flex; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer; }
+.alarm-list li:hover { background: var(--background); }
+.alarm-list .alarm-icon { color: var(--medium); font-size: 14px; }
+.alarm-list.recorded .alarm-icon { color: #b2babb; }
+.alarm-list .clock { color: var(--text-muted); font-size: 12px; margin-left: 4px; }
+.recorded-title { margin: 8px 0 0; }
+.alarm-marker { background: none; border: 0; }
+.alarm-marker svg { animation: pulse-scale 1.4s ease-in-out infinite; }
+@keyframes pulse-scale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+
+/* Cables view: failure time, watch */
+.time-mode { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; font-size: 13px; }
+.time-mode button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 12px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.time-mode button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.recorded-time { margin: 4px 0 6px; }
+.recorded-time[hidden] { display: none; }
+.recorded-time select { font: inherit; font-size: 12px; width: 100%; padding: 4px; }
+.rec-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.rec-row input { flex: 1; accent-color: var(--accent); }
+.rec-row .clock { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; white-space: nowrap; }
+button.show.primary { background: var(--accent); color: #fff; }
+.watch-box { background: #fef9e7; border: 1px solid #f4d03f; border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 13px; }
+.watch-box button { margin-left: 6px; }
+.watch-log { list-style: none; margin: 6px 0 0; padding: 0; max-height: 160px; overflow-y: auto; }
+.watch-log li { padding: 2px 0; }
+.watch-log .clock { color: var(--text-muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.watch-tag { font-size: 10.5px; color: #9a7d0a; border: 1px solid #f4d03f; border-radius: 8px; padding: 0 5px; margin-left: 4px; font-weight: 400; }
+#watch-box > button { margin: 6px 6px 2px 0; }

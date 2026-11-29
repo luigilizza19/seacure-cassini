@@ -107,6 +107,7 @@ function card(mmsi) {
       ${row("Seen this session", `${s.track.length} position${s.track.length === 1 ? "" : "s"}`)}
     </table>
     ${historySection(mmsi)}
+    <button type="button" class="show" data-evidence="${mmsi}">Download evidence file</button>
   </div>`;
 }
 

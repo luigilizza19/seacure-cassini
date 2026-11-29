@@ -4,26 +4,29 @@
 // - Satellite passes: the Sentinel-1 pass with a dark vessel, radar against AIS;
 // - Cables: for cable operators, a cable, the ships near it and "Who could have cut it";
 // - Case studies: the Bornholm replay and the Eagle S case.
-// The side panel opens and closes with one click, to see the whole map.
+// The side panel opens and closes with one click, to see the whole map. The address in the browser follows the view
+// (#overview, #passes/<pass>, #cables/<cable>, #cases/<case>): a link opens exactly what was on screen.
 
 import { map, showOnly, LAYERS } from "./map.js";
 import { startLive, openShip, isLive, redraw } from "./live.js";
 import { loadCables } from "./cables.js";
 import { loadHistory } from "./history.js";
-import { loadPasses, featuredPass, focusPass } from "./passes.js";
+import { loadPasses, featuredPass, focusPass, showPass, shownPassId } from "./passes.js";
 import { loadRisk, setActions } from "./risk.js";
 import { openBornholm, closeBornholm } from "./bornholm.js";
 import { startReceivers } from "./receivers.js";
 import { loadInterference } from "./interference.js";
 import { openEagleS, closeEagleS } from "./eagle_s.js";
-import { startCablesView, openCablesView, closeCablesView, selectCable } from "./cables_view.js";
+import { startCablesView, openCablesView, closeCablesView, selectCable, selectedCableName } from "./cables_view.js";
 import { clearMark } from "./suspects.js";
+import { startAlarms } from "./alarms.js";
+import "./evidence.js"; // the "Evidence file" buttons
 
 const HOME = { center: [60.2, 23.0], zoom: 6 };
 
 // What each view shows: its layers, where the map goes the first time, what to do on entering and leaving
 const VIEWS = {
-  overview: { layers: [LAYERS.live, LAYERS.cables, LAYERS.events, LAYERS.passes], first: () => map.setView(HOME.center, HOME.zoom) },
+  overview: { layers: [LAYERS.live, LAYERS.cables, LAYERS.events, LAYERS.passes, LAYERS.alarms], first: () => map.setView(HOME.center, HOME.zoom) },
   passes: { layers: [LAYERS.cables, LAYERS.passes], first: focusPass },
   cables: { layers: [LAYERS.live, LAYERS.cables], first: () => map.setView([59.9, 23.5], 7), enter: openCablesView, leave: closeCablesView },
   cases: { layers: [], enter: () => openCase(currentCase), leave: closeCases },
@@ -53,7 +56,37 @@ function showView(name) {
     else VIEWS[name].first?.();
   }
   VIEWS[name].enter?.();
+  updateAddress();
 }
+
+// ---------- the address follows the view ----------
+
+function updateAddress() {
+  let hash = `#${current}`;
+  if (current === "passes" && shownPassId() && shownPassId() !== featuredPass()?.pass.id) hash += `/${shownPassId()}`;
+  if (current === "cables" && selectedCableName()) hash += `/${encodeURIComponent(selectedCableName())}`;
+  if (current === "cases") hash += `/${currentCase}`;
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+}
+document.addEventListener("view-state", updateAddress);
+// A link pasted into the address bar of an open page changes only the #...: open it as a fresh page
+window.addEventListener("hashchange", () => location.reload());
+
+// Reads an address like #cables/C-Lion%201 when the page opens
+const [startView, startItem] = location.hash.slice(1).split("/").map((x) => decodeURIComponent(x ?? ""));
+if (startView === "cases" && ["bornholm", "eagle-s"].includes(startItem)) currentCase = startItem;
+document.addEventListener("cables-loaded", () => { if (startView === "cables" && startItem && current === "cables") selectCable(startItem); });
+
+document.getElementById("copy-link").addEventListener("click", async (e) => {
+  updateAddress();
+  try {
+    await navigator.clipboard.writeText(location.href);
+    e.target.textContent = "Link copied";
+  } catch {
+    e.target.textContent = "Copy it from the address bar";
+  }
+  setTimeout(() => { e.target.textContent = "Copy link"; }, 2000);
+});
 
 // ---------- case studies ----------
 
@@ -62,6 +95,7 @@ caseButtons.forEach((b) => b.addEventListener("click", () => openCase(b.dataset.
 
 function openCase(name) {
   currentCase = name;
+  if (current === "cases") updateAddress();
   caseButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.case === name)));
   document.querySelectorAll(".case").forEach((c) => { c.hidden = c.id !== `case-${name}`; });
   if (name === "bornholm") {
@@ -120,13 +154,14 @@ function renderAlert() {
 }
 document.addEventListener("passes-loaded", () => {
   renderAlert();
-  if (current === "passes" && !saved.passes) focusPass();
+  if (current === "passes" && startView === "passes" && startItem) showPass(startItem, true);
+  else if (current === "passes" && !saved.passes) focusPass();
 });
 
 // The risk ranking opens live ships on the map
 setActions({ isLive, open: openShip });
 
-showView("overview");
+showView(VIEWS[startView] ? startView : "overview");
 loadCables().catch((error) => console.error("Cables:", error));
 loadHistory()
   .then(() => loadRisk()) // the risk ranking uses the history to find the last place of ships that are not live
@@ -137,3 +172,4 @@ startLive(document.getElementById("status"));
 startReceivers(); // "GNSS receiver" layer, off when the page opens
 loadInterference().catch((error) => console.error("GNSS interference:", error)); // layer off when the page opens
 startCablesView();
+startAlarms().catch((error) => console.error("Alarms:", error));
