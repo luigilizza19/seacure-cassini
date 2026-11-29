@@ -17,22 +17,24 @@ nobody watches the ships over the cables in time; the ones who do are closed com
 
 ## What the webapp shows
 
-- **Live map:** Finnish AIS ships in real time (Digitraffic), with the routes of subsea cables and pipelines
-  (OpenStreetMap). Every ship is coloured by its **risk score**; ships on sanctions or shadow-fleet lists have a
-  purple outline.
-- **Risk ranking:** a score from 0 to 100 for every ship, with its reasons, from recorded behaviour: slowdowns over
-  cables (the signature of a dragging anchor), spoofing (impossible positions), AIS switched off (dark ship), fishing
-  over cables, the Sentinel-1 radar check and the sanctions lists (as context, not as an alarm). Points fade over time.
-- **Sentinel-1 passes:** at every pass the radar image is compared with the AIS: ships confirmed, dark ships (seen by
-  the radar without AIS), AIS positions the radar cannot see.
-- **GNSS interference:** areas of likely jamming and spoofing, estimated from how each ship's AIS messages change over
-  time, recording window by window and live. Plus the GNSS receiver each ship declares: only a Galileo receiver can
-  check Galileo OSNMA authentication.
-- **Who could have cut this cable?** Click any cable: SeaCure ranks the ships that passed near it before the failure,
-  with the evidence for each (proximity, timing, slowdown, stop, gaps in the track, risk history).
-- **Bornholm example:** a real night replayed (15 Nov 2026, Danish AIS) on the C-Lion 1 cable, with a simulated
-  anchor drag.
-- **Eagle S case:** the real AIS track of 25 Dec 2024 replayed with SeaCure's rules.
+Four views, chosen at the top. The side panel opens and closes with one click, to see the whole map.
+
+- **Overview** (the main view): Finnish AIS ships in real time (Digitraffic) over the routes of subsea cables and
+  pipelines (OpenStreetMap). Every ship is coloured by its **risk score**, from 0 to 100 with its reasons: slowdowns
+  over cables (the signature of a dragging anchor), spoofing (impossible positions), AIS switched off (dark ship),
+  fishing over cables, the Sentinel-1 radar check and the sanctions lists (as context, not as an alarm; ships on
+  sanctions or shadow-fleet lists have a purple outline). Points fade over time. An alert card leads to the latest
+  dark vessel found by the radar. Optional layers: **GNSS interference** (areas of likely jamming and spoofing,
+  estimated from how each ship's AIS messages change over time, window by window and live) and the **GNSS receiver**
+  each ship declares (only a Galileo receiver can check Galileo OSNMA authentication).
+- **Satellite passes:** the Sentinel-1 radar image compared with the AIS. A **dark vessel** (seen by the radar, no AIS)
+  is shown with a close-up at full radar resolution, the distance to the nearest AIS ship at the image time and to
+  the nearest cable.
+- **Cables:** for cable operators. Pick a cable: it is highlighted, with the live ships near it now; if it fails,
+  **"Who could have cut it?"** ranks the ships that passed near it before the failure, with the evidence for each
+  (proximity, timing, slowdown, stop, gaps in the track, risk history). Click a ship to isolate it with its track.
+- **Case studies:** the **Bornholm** replay (a real night of 15 Nov 2026, Danish AIS, with a simulated anchor drag over
+  C-Lion 1) and the **Eagle S** case (the real AIS track of 25 Dec 2024 replayed with SeaCure's rules).
 
 ## Results so far
 
@@ -41,10 +43,10 @@ nobody watches the ships over the cables in time; the ones who do are closed com
 | Bornholm, real night of 15 Nov 2026 (03:00–05:00 UTC) | 51 cable crossings by 22 ships at steady speed, a sanctioned tanker included: **0 alarms** |
 | Bornholm, simulated anchor drag (real track slowed by 2.5 kn over C-Lion 1) | **alarm 2.5 minutes** after the slowdown began |
 | Sentinel-1 vs AIS, Bornholm 15 Nov 05:15 UTC | **8 of 8** ships confirmed, 0 dark ships |
-| Sentinel-1 vs AIS, Bothnian Sea 28 Nov 05:06 UTC (Fenno-Skan) | **7 of 7** ships confirmed |
-| Sentinel-1 vs AIS, Northern Baltic 28 Nov 16:20 UTC (C-Lion 1) | **5 of 5** ships confirmed |
-| Finnish AIS recorded around the passes (22–28 Nov) | 301,936 positions of 1,431 ships; 104 spoofing episodes of 58 ships; 9 dark periods; 12 slowdowns over cables |
-| GNSS interference | hot spot in the eastern Gulf of Finland (Kotka–Vyborg) in 5 of 5 recording windows |
+| Sentinel-1 vs AIS, Saturday 28 Nov (Bothnian Sea and Northern Baltic, two passes) | monitored: no dark vessel found |
+| Sentinel-1 vs AIS, Sunday 29 Nov 04:58 UTC (Northern Baltic, C-Lion 1 area) | **1 dark vessel**: a ship-size radar echo in the shipping lane with no AIS; the nearest AIS ship was 13.9 km away at the image time; 19.5 km from C-Lion 1. Flagged for a check, not an accusation |
+| Finnish AIS recorded around the passes (22–29 Nov) | 401,216 positions of 1,452 ships in 12.7 hours; 117 spoofing episodes of 60 ships; 12 dark periods; 14 slowdowns over cables |
+| GNSS interference | hot spot in the eastern Gulf of Finland (Kotka–Vyborg) in 6 of 6 recording windows |
 | Eagle S, 25 Dec 2024 | its track has a 55-minute gap exactly while it crosses Estlink 2 (estimated 10:23–10:27, failure at 10:26); alarm at 10:51 when AIS resumes; for the rest of the day it sails at about 7.6 kn instead of 11.9 |
 
 ## How to open it

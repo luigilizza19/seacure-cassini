@@ -1,44 +1,132 @@
-// SeaCure webapp: entry point.
-// Step 1: base map and side panel with tabs. Step 2: live Finnish AIS ships.
-// Step 3: subsea cables and pipelines. Step 4: vessel history from the recordings.
-// Step 5: Sentinel-1 passes, radar against AIS. Step 6: risk score and ranking.
-// Plus: declared GNSS receiver and GNSS interference zones estimated from AIS (notebook 06), the Eagle S case
-// (notebook 07) and "Who could have cut this cable?" (js/suspects.js).
+// SeaCure webapp: entry point. Four views, chosen at the top:
+// - Overview (the main one): live ships coloured by risk, cables, recorded events, the featured Sentinel-1 pass,
+//   and the risk ranking in the panel;
+// - Satellite passes: the Sentinel-1 pass with a dark vessel, radar against AIS;
+// - Cables: for cable operators, a cable, the ships near it and "Who could have cut it";
+// - Case studies: the Bornholm replay and the Eagle S case.
+// The side panel opens and closes with one click, to see the whole map.
 
-import "./map.js";
+import { map, showOnly, LAYERS } from "./map.js";
 import { startLive, openShip, isLive, redraw } from "./live.js";
 import { loadCables } from "./cables.js";
 import { loadHistory } from "./history.js";
-import { loadPasses } from "./passes.js";
+import { loadPasses, featuredPass, focusPass } from "./passes.js";
 import { loadRisk, setActions } from "./risk.js";
 import { openBornholm, closeBornholm } from "./bornholm.js";
 import { startReceivers } from "./receivers.js";
 import { loadInterference } from "./interference.js";
 import { openEagleS, closeEagleS } from "./eagle_s.js";
-import { startCableCut } from "./cable_cut.js";
+import { startCablesView, openCablesView, closeCablesView, selectCable } from "./cables_view.js";
 import { clearMark } from "./suspects.js";
 
-// Tabs of the side panel
-const buttons = document.querySelectorAll("[data-tab]");
-buttons.forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+const HOME = { center: [60.2, 23.0], zoom: 6 };
 
-function showTab(name) {
-  buttons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
-  document.querySelectorAll(".tab").forEach((t) => {
-    t.hidden = t.id !== `tab-${name}`;
-  });
-  clearMark(); // the "Who could have cut..." mark belongs to the tab being left
-  // The Bornholm example moves the map to the strait; leaving the tab stops the replay
-  if (name === "bornholm") openBornholm().catch((error) => console.error("Bornholm:", error));
-  else closeBornholm();
-  // The Eagle S case is in the same waters as today's live ships: it hides today's layers while its tab is open
-  if (name === "eagle-s") openEagleS().catch((error) => console.error("Eagle S:", error));
-  else closeEagleS();
+// What each view shows: its layers, where the map goes the first time, what to do on entering and leaving
+const VIEWS = {
+  overview: { layers: [LAYERS.live, LAYERS.cables, LAYERS.events, LAYERS.passes], first: () => map.setView(HOME.center, HOME.zoom) },
+  passes: { layers: [LAYERS.cables, LAYERS.passes], first: focusPass },
+  cables: { layers: [LAYERS.live, LAYERS.cables], first: () => map.setView([59.9, 23.5], 7), enter: openCablesView, leave: closeCablesView },
+  cases: { layers: [], enter: () => openCase(currentCase), leave: closeCases },
+};
+
+let current = null;
+let currentCase = "bornholm";
+const saved = {}; // map position of each view, restored when coming back to it
+
+const viewButtons = document.querySelectorAll("[data-view]");
+viewButtons.forEach((b) => b.addEventListener("click", () => showView(b.dataset.view)));
+
+function showView(name) {
+  if (name === current) return;
+  if (current) {
+    saved[current] = { center: map.getCenter(), zoom: map.getZoom() };
+    VIEWS[current].leave?.();
+  }
+  map.closePopup();
+  clearMark();
+  current = name;
+  viewButtons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === name)));
+  document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== `view-${name}`; });
+  showOnly(VIEWS[name].layers);
+  if (name !== "cases") {
+    if (saved[name]) map.setView(saved[name].center, saved[name].zoom, { animate: false });
+    else VIEWS[name].first?.();
+  }
+  VIEWS[name].enter?.();
 }
+
+// ---------- case studies ----------
+
+const caseButtons = document.querySelectorAll("[data-case]");
+caseButtons.forEach((b) => b.addEventListener("click", () => openCase(b.dataset.case)));
+
+function openCase(name) {
+  currentCase = name;
+  caseButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.case === name)));
+  document.querySelectorAll(".case").forEach((c) => { c.hidden = c.id !== `case-${name}`; });
+  if (name === "bornholm") {
+    closeEagleS();
+    openBornholm().catch((error) => console.error("Bornholm:", error));
+  } else {
+    closeBornholm();
+    openEagleS().catch((error) => console.error("Eagle S:", error));
+  }
+}
+
+function closeCases() {
+  closeBornholm();
+  closeEagleS();
+}
+
+// ---------- the side panel: one click hides it and leaves the whole map ----------
+
+const toggle = document.getElementById("panel-toggle");
+
+function setPanel(open) {
+  document.body.classList.toggle("panel-closed", !open);
+  toggle.textContent = open ? "›" : "‹ Panel";
+  toggle.title = open ? "Hide the panel and see the whole map" : "Show the panel";
+  toggle.setAttribute("aria-expanded", String(open));
+  map.invalidateSize();
+}
+toggle.addEventListener("click", () => setPanel(document.body.classList.contains("panel-closed")));
+
+// ---------- links between the views ----------
+
+// A cable clicked on the map opens in the Cables view (the case studies keep their own map)
+document.addEventListener("cable-clicked", ({ detail: { segment } }) => {
+  if (current === "cases") return;
+  if (current !== "cables") showView("cables");
+  selectCable(segment.properties.name || segment);
+  setPanel(true);
+});
+
+// Overview: the alert of the latest dark vessel leads to the Satellite passes view
+function renderAlert() {
+  const box = document.getElementById("overview-alert");
+  const f = featuredPass();
+  if (!f?.dark.length) { box.innerHTML = ""; return; }
+  const d = f.dark[0];
+  const when = new Date(f.pass.time);
+  const date = when.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  box.innerHTML = `<button type="button" class="alert-card">
+      <span class="eyebrow">SENTINEL-1 · ${date.toUpperCase()} · ${f.pass.time.slice(11, 16)} UTC</span>
+      <strong>Dark vessel detected.</strong> A ship seen by the radar with no AIS signal${
+        d.nearest_cable ? `, ${d.nearest_cable_km} km from ${d.nearest_cable}` : ""}${
+        d.nearest_ais_km ? `; the nearest AIS vessel was ${d.nearest_ais_km} km away` : ""}.
+      <span class="go">See it on the map →</span>
+    </button>`;
+  box.querySelector("button").addEventListener("click", () => showView("passes"));
+}
+document.addEventListener("passes-loaded", () => {
+  renderAlert();
+  if (current === "passes" && !saved.passes) focusPass();
+});
 
 // The risk ranking opens live ships on the map
 setActions({ isLive, open: openShip });
 
+showView("overview");
 loadCables().catch((error) => console.error("Cables:", error));
 loadHistory()
   .then(() => loadRisk()) // the risk ranking uses the history to find the last place of ships that are not live
@@ -48,4 +136,4 @@ loadPasses().catch((error) => console.error("Passes:", error));
 startLive(document.getElementById("status"));
 startReceivers(); // "GNSS receiver" layer, off when the page opens
 loadInterference().catch((error) => console.error("GNSS interference:", error)); // layer off when the page opens
-startCableCut(); // click on a cable: "Cable cut now? Who could have done it"
+startCablesView();

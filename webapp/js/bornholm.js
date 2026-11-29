@@ -168,7 +168,7 @@ function panel() {
   const confirmed = data.radar.ais.filter((x) => x.status === "confirmed").length;
   const dark = data.radar.detections.filter((x) => x.status === "dark").length;
   const listed = data.vessels.filter((v) => v.lists);
-  el("tab-bornholm").innerHTML = `
+  el("case-bornholm").innerHTML = `
     <h2>Bornholm example</h2>
     <p class="empty">A real night in the Bornholm strait (15 Nov 2026), from Danish historical AIS. C-Lion 1, the cable cut in
       November 2024, runs right under the shipping lane.</p>
@@ -263,7 +263,7 @@ async function load() {
   draw();
 }
 
-// Called by app.js when the "Bornholm example" tab opens: the map moves to the strait
+// Called by app.js when the Bornholm case opens: the map moves to the strait
 export async function openBornholm() {
   if (!data) await load();
   if (!map.hasLayer(layer) && !map.hasLayer(radar)) layer.addTo(map);
@@ -271,7 +271,10 @@ export async function openBornholm() {
   map.fitBounds([[s + 0.1, w + 0.2], [n - 0.05, e - 0.1]]);
 }
 
-// Called by app.js when the tab is left: the replay stops
+// Called by app.js when the case is left: the replay stops and its layers go away
 export function closeBornholm() {
+  if (!data) return;
   if (running) pause();
+  map.removeLayer(layer);
+  map.removeLayer(radar);
 }

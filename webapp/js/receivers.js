@@ -3,7 +3,7 @@
 // It shows how many ships could not notice spoofing: only a Galileo receiver can check the authentication
 // of the Galileo signal (OSNMA). The layer starts off and is switched on from the layers panel.
 
-import { map, layersControl, legendItem } from "./map.js";
+import { map, layersControl, legendItem, LAYERS } from "./map.js";
 import * as ais from "./ais.js";
 import { ships, shipInfo } from "./live.js";
 
@@ -43,7 +43,7 @@ function redraw() {
 }
 
 export function startReceivers() {
-  layersControl.addOverlay(layer, "GNSS receiver declared in AIS");
+  layersControl.addOverlay(layer, LAYERS.receivers);
   legendItem(`<div class="subtitle">GNSS receiver declared in AIS (layer)</div>
     ${Object.entries(GROUPS).map(([key, g]) => `<div><svg width="18" height="14"><circle cx="9" cy="7" r="5" fill="none" stroke="${g.colour}" stroke-width="${key === "galileo" ? 3 : 2}"/></svg>
       ${g.name}: <strong id="receiver-count-${key}">0</strong></div>`).join("")}

@@ -3,7 +3,7 @@
 // The recordings give the past windows and an overall view; the live part applies the same rules, with the same
 // thresholds, to the ships on the map since the page was opened.
 
-import { map, layersControl, legendItem } from "./map.js";
+import { map, layersControl, legendItem, LAYERS } from "./map.js";
 import { ships } from "./live.js";
 import { renderer } from "./cables.js";
 
@@ -259,7 +259,7 @@ export async function loadInterference() {
   data = await r.json();
   knownCells = new Set(data.overall.map(([lon, lat]) => cellKey(lon, lat)));
 
-  layersControl.addOverlay(layer, "GNSS interference (estimated)");
+  layersControl.addOverlay(layer, LAYERS.interference);
   legendItem(`<div class="subtitle">GNSS interference, estimated from AIS (layer)</div>
     ${CLASSES.map((c) => `<div><svg width="18" height="12"><rect x="2" y="1" width="14" height="10" fill="${c.colour}" fill-opacity="0.7"/></svg> ${c.name}</div>`).join("")}
     <div><svg width="18" height="12"><rect x="2" y="1" width="14" height="10" fill="#909497" fill-opacity="0.25"/></svg> vessels seen, no anomaly</div>

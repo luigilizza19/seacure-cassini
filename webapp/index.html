@@ -15,14 +15,22 @@
       <h1>SeaCure</h1>
       <p>Early warning for subsea cables in the Baltic Sea</p>
     </div>
-    <div id="status" class="status">Live AIS: not connected</div>
+    <nav class="views" role="tablist" aria-label="Views">
+      <button role="tab" data-view="overview" aria-selected="true">Overview</button>
+      <button role="tab" data-view="passes" aria-selected="false">Satellite passes</button>
+      <button role="tab" data-view="cables" aria-selected="false">Cables</button>
+      <button role="tab" data-view="cases" aria-selected="false">Case studies</button>
+    </nav>
+    <div class="header-right">
+      <div id="status" class="status">Live AIS: not connected</div>
+    </div>
   </header>
 
   <!-- Opened by double-clicking (file://) the page cannot read its data files: say so at once.
        A classic script, not a module: it works even where the browser blocks modules opened from files. -->
   <div id="file-warning" class="file-warning" hidden>
     <strong>SeaCure must be opened through a local server, not by double-clicking the file.</strong>
-    Otherwise the browser blocks the data files (cables, radar passes, risk ranking, Bornholm example).
+    Otherwise the browser blocks the data files (cables, radar passes, risk ranking, case studies).
     On Windows double-click <code>open_webapp.bat</code> in the repository folder; on Mac <code>open_webapp.command</code>.
     Or run <code>python -m http.server 8792 --directory webapp</code> in the repository folder and open
     <a href="http://localhost:8792">http://localhost:8792</a>.
@@ -33,18 +41,14 @@
 
   <main>
     <div id="map" aria-label="Map of the Baltic Sea"></div>
+    <button id="panel-toggle" class="panel-toggle" type="button" aria-controls="panel" aria-expanded="true"
+            title="Hide the panel and see the whole map">›</button>
 
     <aside id="panel">
-      <nav class="tabs" role="tablist">
-        <button role="tab" data-tab="risk" aria-selected="true">Risk ranking</button>
-        <button role="tab" data-tab="passes" aria-selected="false">Sentinel-1 passes</button>
-        <button role="tab" data-tab="bornholm" aria-selected="false">Bornholm example</button>
-        <button role="tab" data-tab="eagle-s" aria-selected="false">Eagle S case</button>
-      </nav>
-
-      <section id="tab-risk" class="tab" role="tabpanel">
+      <section id="view-overview" class="view" role="tabpanel">
+        <div id="overview-alert"></div>
         <h2>Risk ranking</h2>
-        <p class="empty">Score 0–100 from recorded behaviour: slowdowns over cables, spoofing, AIS switched off, and the Sentinel-1 radar check. Click a vessel to find it on the map.</p>
+        <p class="intro">Score 0–100 from recorded behaviour: slowdowns over cables, spoofing, AIS switched off, and the Sentinel-1 radar check. Click a vessel to find it on the map.</p>
         <div class="filters" role="group" aria-label="Filter the ranking">
           <button data-filter="all" aria-pressed="true">All vessels</button>
           <button data-filter="live" aria-pressed="false">Live now</button>
@@ -56,20 +60,33 @@
         <div id="history-summary" class="summary"></div>
       </section>
 
-      <section id="tab-passes" class="tab" role="tabpanel" hidden>
-        <h2>Sentinel-1 passes</h2>
-        <p class="empty">At every pass the radar checks the AIS: it confirms declared positions, finds vessels that do not transmit and flags AIS positions it cannot see.</p>
+      <section id="view-passes" class="view" role="tabpanel" hidden>
+        <h2>Satellite passes</h2>
+        <p class="intro">At every Copernicus Sentinel-1 pass the radar checks the AIS: it confirms declared positions and finds vessels that do not transmit (dark vessels).</p>
         <div id="pass-list"></div>
       </section>
 
-      <section id="tab-bornholm" class="tab" role="tabpanel" hidden>
-        <h2>Bornholm example</h2>
-        <p class="empty">A real night replayed (15 November 2026), with a simulated anchor drag over C-Lion 1.</p>
+      <section id="view-cables" class="view" role="tabpanel" hidden>
+        <h2>Cables</h2>
+        <p class="intro">For cable operators: pick a cable, see who is near it now and, if it fails, who could have cut it. Click a vessel to isolate it and follow its track.</p>
+        <div id="cable-detail"></div>
+        <input id="cable-search" class="search" type="search" placeholder="Search a cable or pipeline…" aria-label="Search a cable">
+        <div id="cable-list"></div>
       </section>
 
-      <section id="tab-eagle-s" class="tab" role="tabpanel" hidden>
-        <h2>Eagle S case</h2>
-        <p class="empty">The real AIS track of the Eagle S on 25 December 2024, when the Estlink 2 power cable failed.</p>
+      <section id="view-cases" class="view" role="tabpanel" hidden>
+        <div class="case-switch" role="group" aria-label="Choose a case study">
+          <button data-case="bornholm" aria-pressed="true">Bornholm<span>15 Nov 2026 · replay</span></button>
+          <button data-case="eagle-s" aria-pressed="false">Eagle S<span>25 Dec 2024 · real incident</span></button>
+        </div>
+        <div id="case-bornholm" class="case">
+          <h2>Bornholm example</h2>
+          <p class="intro">A real night replayed (15 November 2026), with a simulated anchor drag over C-Lion 1.</p>
+        </div>
+        <div id="case-eagle-s" class="case" hidden>
+          <h2>Eagle S case</h2>
+          <p class="intro">The real AIS track of the Eagle S on 25 December 2024, when the Estlink 2 power cable failed.</p>
+        </div>
       </section>
     </aside>
   </main>

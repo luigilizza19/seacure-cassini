@@ -16,23 +16,35 @@ export const layersControl = L.control
   .layers(null, null, { position: "topright", collapsed: window.innerWidth < 800 })
   .addTo(map);
 
-// Registry of layers by name: the Eagle S case (same waters as today's live ships) hides today's layers for a
-// while and then switches them back on as it found them
+// Names of the layers, shared by the modules that create them and by the views that switch them
+export const LAYERS = {
+  live: "Live AIS vessels (Finland)",
+  cables: "Cables and pipelines",
+  events: "Recorded events (history)",
+  passes: "Sentinel-1 radar passes",
+  interference: "GNSS interference (estimated)",
+  receivers: "GNSS receiver declared in AIS",
+};
+
+// Registry of layers by name. Each view says which layers it shows (showOnly); a layer that registers later,
+// when its data arrives, follows the view that is active at that moment
 const registry = new Map();
+let shown = null;
 const addToPanel = layersControl.addOverlay.bind(layersControl);
 layersControl.addOverlay = (layer, name) => {
   registry.set(name, layer);
+  if (shown) setLayer(layer, shown.has(name));
   return addToPanel(layer, name);
 };
 
-export function hideLayers(names) {
-  const hidden = names.map((n) => registry.get(n)).filter((l) => l && map.hasLayer(l));
-  hidden.forEach((l) => map.removeLayer(l));
-  return hidden;
+function setLayer(layer, on) {
+  if (on && !map.hasLayer(layer)) layer.addTo(map);
+  if (!on && map.hasLayer(layer)) map.removeLayer(layer);
 }
 
-export function restoreLayers(layers) {
-  layers.forEach((l) => { if (!map.hasLayer(l)) l.addTo(map); });
+export function showOnly(names) {
+  shown = new Set(names);
+  for (const [name, layer] of registry) setLayer(layer, shown.has(name));
 }
 
 // A single legend, collapsible with a click on its title: each layer adds its own item

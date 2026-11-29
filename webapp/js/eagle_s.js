@@ -2,13 +2,9 @@
 // rules. At 10:26 UTC Estlink 2 fails; the ship crosses it in a gap of the track, then stays slow for the whole day
 // (anchor dragged, according to the investigation). At the end: "Who could have cut Estlink 2?".
 
-import { map, layersControl, hideLayers, restoreLayers } from "./map.js";
+import { map, layersControl } from "./map.js";
 import { cableLines, STYLES } from "./cables.js";
 import { rankSuspects, showSuspects } from "./suspects.js";
-
-// Today's layers in the same waters: they are hidden during the case and switched back on when leaving it
-const TODAYS_LAYERS = ["Live AIS vessels (Finland)", "Recorded events (history)", "GNSS interference (estimated)",
-  "GNSS receiver declared in AIS", "Sentinel-1 radar passes"];
 
 let data = null;
 let t = 0;
@@ -17,7 +13,6 @@ let speed = 1800;        // 21 hours in about 40 seconds
 let running = false;
 let lastFrame = null;
 let stoppedAtAlarm = false;
-let hidden = [];
 
 const layer = L.layerGroup();
 const marks = L.layerGroup().addTo(layer);
@@ -155,7 +150,7 @@ function panel() {
   const later = data.crossings.filter((x) => x.s > f.s && x.s <= sd.end && x.cable !== f.cable);
   const clion = data.crossings.find((x) => x.cable === "C-Lion 1");
   const gap = data.gaps.find((x) => x.start <= ek.s && x.end >= ek.s);
-  el("tab-eagle-s").innerHTML = `
+  el("case-eagle-s").innerHTML = `
     <h2>Eagle S case</h2>
     <p class="empty">25 December 2024, Gulf of Finland. At 12:26 Finnish time (10:26 UTC) the <strong>Estlink 2</strong> power cable
       failed; ${f.others}. Finland detained the tanker <strong>Eagle S</strong> (IMO ${data.vessel.imo}, ${data.vessel.flag}),
@@ -236,20 +231,17 @@ async function load() {
   draw();
 }
 
-// Called by app.js when the "Eagle S case" tab opens
+// Called by app.js when the Eagle S case opens (today's layers are already hidden by the Case studies view)
 export async function openEagleS() {
   if (!data) await load();
-  hidden = hidden.length ? hidden : hideLayers(TODAYS_LAYERS);
   if (!map.hasLayer(layer)) layer.addTo(map);
   const [w, s, e, n] = data.area;
   map.fitBounds([[s, w], [n, e]]);
 }
 
-// Called by app.js when the tab is left: the replay stops, today's layers come back
+// Called by app.js when the case is left: the replay stops and its layer goes away
 export function closeEagleS() {
   if (!data) return;
   if (running) pause();
   map.removeLayer(layer);
-  restoreLayers(hidden);
-  hidden = [];
 }

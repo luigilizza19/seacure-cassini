@@ -72,6 +72,20 @@ function segmentCableDist(a, b, cable) {
   return best;
 }
 
+// Distance in km from a point to a cable (lines in [lat, lon])
+export function distanceToCable(lines, lat, lon) {
+  const xy = projector(lat);
+  const p = xy(lat, lon);
+  let best = Infinity;
+  for (const line of lines) {
+    for (let k = 1; k < line.length; k++) {
+      const d = pointSegmentDist(p, xy(...line[k - 1]), xy(...line[k]))[0];
+      if (d < best) best = d;
+    }
+  }
+  return best;
+}
+
 function median(values) {
   const v = values.filter((x) => x != null && x < 102.2).sort((p, q) => p - q);
   if (!v.length) return null;

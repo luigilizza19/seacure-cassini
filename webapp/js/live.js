@@ -2,7 +2,7 @@
 // The browser queries the API directly: Digitraffic allows calls from other sites (CORS).
 // Digitraffic keeps no history: the track of each ship is what has been seen since the page was opened.
 
-import { map, layersControl, legendItem } from "./map.js";
+import { map, layersControl, legendItem, LAYERS } from "./map.js";
 import * as ais from "./ais.js";
 import { historySection } from "./history.js";
 import { listsOf, levelOf, riskSection } from "./risk.js";
@@ -25,7 +25,8 @@ let lastVessels = 0;
 let statusEl = null;
 
 const layer = L.layerGroup().addTo(map);
-const trackLine = L.polyline([], { color: "#0b6e99", weight: 2, opacity: 0.8 });
+const trackLine = L.polyline([], { color: "#0b6e99", weight: 3, opacity: 0.85 });
+let isolated = null;                 // mmsi of the only ship shown (Cables view), or null
 map.attributionControl.addAttribution("AIS &copy; Fintraffic / Digitraffic, CC BY 4.0");
 
 async function ask(path, params = {}) {
@@ -140,6 +141,7 @@ function draw() {
     }
     shown++;
     const a = look(mmsi, s.pos);
+    const onMap = isolated == null || mmsi === isolated;
     const key = `${a.moving}|${a.dir}|${a.faded}|${a.risk}|${a.listed}`;
     if (!s.marker) {
       // Risky ships sit above the others
@@ -148,8 +150,8 @@ function draw() {
         .bindTooltip(() => name(mmsi), { direction: "top", offset: [0, -6] })
         .bindPopup(() => card(mmsi), { maxWidth: 320 })
         .on("popupopen", () => showTrack(mmsi))
-        .on("popupclose", () => trackLine.remove());
-      layer.addLayer(s.marker);
+        .on("popupclose", () => { if (isolated !== mmsi) trackLine.remove(); });
+      if (onMap) layer.addLayer(s.marker);
     } else {
       s.marker.setLatLng([s.pos.lat, s.pos.lon]);
       if (key !== s.key) {
@@ -158,7 +160,10 @@ function draw() {
       }
     }
     s.key = key;
+    if (onMap && !layer.hasLayer(s.marker)) layer.addLayer(s.marker);
+    if (!onMap && layer.hasLayer(s.marker)) layer.removeLayer(s.marker);
   }
+  if (isolated != null) showTrack(isolated);
   return shown;
 }
 
@@ -188,6 +193,29 @@ export function openShip(mmsi) {
 
 function showTrack(mmsi) {
   trackLine.setLatLngs(ships.get(mmsi).track.map(([lat, lon]) => [lat, lon])).addTo(map);
+}
+
+// Shows only one ship with its track (positions seen since the page was opened), and fits the map to it
+export function isolateShip(mmsi) {
+  const s = ships.get(mmsi);
+  if (!s?.marker) return null;
+  isolated = mmsi;
+  if (!map.hasLayer(layer)) layer.addTo(map);
+  draw();
+  const points = s.track.map(([lat, lon]) => [lat, lon]);
+  if (points.length > 1) map.fitBounds(L.latLngBounds(points).pad(0.3), { maxZoom: 11 });
+  else map.setView(s.marker.getLatLng(), Math.max(map.getZoom(), 10));
+  s.marker.openPopup();
+  return { name: name(mmsi), positions: s.track.length, since: s.track.length ? clock(s.track[0][2]) : null };
+}
+
+// Back to all the ships
+export function showAllShips() {
+  if (isolated == null) return;
+  isolated = null;
+  trackLine.remove();
+  map.closePopup();
+  draw();
 }
 
 function status(text, cls) {
@@ -223,7 +251,7 @@ function legend() {
 export function startLive(element) {
   statusEl = element;
   status("Live AIS: connecting…", "");
-  layersControl.addOverlay(layer, "Live AIS vessels (Finland)");
+  layersControl.addOverlay(layer, LAYERS.live);
   legend();
   round();
   setInterval(round, EVERY);

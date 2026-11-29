@@ -2,7 +2,7 @@
 // spoofing episodes, periods without AIS (dark ship), slowdowns over a cable and fishing over a cable,
 // each with its status (closed if the ship later went back to normal, otherwise open).
 
-import { map, layersControl, legendItem } from "./map.js";
+import { map, layersControl, legendItem, LAYERS } from "./map.js";
 import * as ais from "./ais.js";
 // risk.js imports this module in turn: that is fine, because riskSection is only used on click, once modules are loaded
 import { riskSection } from "./risk.js";
@@ -146,7 +146,7 @@ export async function loadHistory() {
   vesselHistory = await r.json();
   const { layer, count } = drawEvents();
   layer.addTo(map);
-  layersControl.addOverlay(layer, "Recorded events (history)");
+  layersControl.addOverlay(layer, LAYERS.events);
   legendItem(`<div><span class="symbol">${SYMBOLS.spoofing}</span> Spoofing: false position</div>
     <div><span class="symbol">${SYMBOLS.dark}</span> Dark: AIS switched off</div>
     <div><span class="symbol">${SYMBOLS.slowdown}</span> Slowdown over a cable</div>
